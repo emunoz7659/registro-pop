@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de visitas POP</title>
+<meta name="claude:search" content="Herramienta móvil para registrar visitas de implementación de material POP en comercios. Se fotografía el voucher, la página lee el RUT, el código de comercio y la dirección (y pregunta si la dirección corresponde al local), sugiere el rubro a partir de lo que vende el local y arma un link prellenado del formulario de Google. Tiene una pestaña de ruta donde se carga la hoja de direcciones (PDF, Excel o foto) y se marca cada local como visitado o el motivo por el que no se instaló. Interfaz de una columna con fondo blanco y tarjetas redondeadas en tonos pastel (lavanda, celeste, menta y durazno), con botones grandes para usar con el pulgar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16151c);--ink:light-dark(#2f2c3d,#ecebf3);--mut:light-dark(#6e6a80,#a9a6b8);--line:light-dark(#e9e6f2,#2d2b38);--soft:light-dark(#f8f6fd,#1e1d26);--lav:light-dark(#ece8ff,#2a2547);--lavk:light-dark(#3a3270,#dcd7ff);--lavb:light-dark(#c9c0ff,#5a4fa0);--sky:light-dark(#e0efff,#1c3149);--skyk:light-dark(#1f4a78,#cfe4ff);--skyb:light-dark(#a9cdf5,#3b6da3);--mint:light-dark(#dcf6e8,#173528);--mintk:light-dark(#1f6040,#c4f0d8);--mintb:light-dark(#a8e3c4,#2f7a55);--peach:light-dark(#fff0e4,#3a2617);--peachk:light-dark(#8a4513,#ffd8bb);--peachb:light-dark(#ffcfa8,#8a5a33);--warn:light-dark(#b0521a,#ffb98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2{font-family:Nunito,system-ui,sans-serif;font-weight:800;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--lavb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--lav);color:var(--lavk);padding:22px 16px 20px;border-radius:0 0 24px 24px}
+.top .in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:30px}
+.top p{margin:6px 0 0;font-size:14px}
+.cnt{background:var(--bg);border-radius:18px;padding:10px 16px;font-size:36px;font-weight:800;line-height:1;text-align:center}
+.pchip{display:block;margin-top:8px;border:0;border-radius:999px;background:var(--peach);color:var(--peachk);font:700 12px Nunito,sans-serif;padding:6px 10px;cursor:pointer}
+.cnt small{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:4px}
+main{max-width:640px;margin:0 auto;padding:0 16px}
+section{margin:18px 0;padding:18px 16px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+section h2{font-size:22px;margin-bottom:14px;display:flex;gap:10px;align-items:baseline}
+section h2 span{font-size:13px;font-weight:600;color:var(--mut)}
+.f{margin:0 0 16px}
+.f>label,.f>.lb{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.f .req{color:var(--warn)}
+input[type=text],input[type=date],input[type=email],input[type=tel],textarea,select{width:100%;min-height:46px;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+input:focus,textarea:focus,select:focus{border-color:var(--lavb);background:var(--bg);outline:none}
+input.up,textarea.up{text-transform:uppercase}
+input.up::placeholder,textarea.up::placeholder{text-transform:none}
+.auto{background:var(--mint)!important;border-color:var(--mintb)!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600;text-align:left}
+.chip[aria-pressed=true]{background:var(--sky);color:var(--skyk);border-color:var(--skyb)}
+.chip[aria-pressed=true]::before{content:"✓ "}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.warn{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;text-decoration:none;font-size:15px;color:var(--ink)}
+.btn.pri{background:var(--lav);color:var(--lavk);border-color:var(--lavb)}
+.btn.mint{background:var(--mint);color:var(--mintk);border-color:var(--mintb)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+</style>
+<header class="top"><div class="in">
+<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p></div>
+<div class="cnt"><span id="ntoday">0</span><small>visitas hoy</small><button type="button" class="pchip" id="pchip" hidden></button></div>
+</div></header>
+<div class="aviso" id="aviso" hidden><b>Estás abriendo el archivo dentro de WhatsApp o un visor.</b> Ahí el celular no deja usar la cámara ni la galería, y lo que guardes se puede perder. Ábrelo desde el link de tu sitio en Chrome o Safari.</div>
+<nav class="tabs"><button type="button" id="tabV" aria-pressed="true">Visita</button><button type="button" id="tabR" aria-pressed="false">Ruta<span id="rbadge"></span></button></nav>
+
+<main>
+<div id="vV">
+<details id="dpend" class="pend" hidden open><summary id="psum">Pendientes</summary><p class="hint">Visitas guardadas sin enviar. Ábrelas cuando tengas señal y adjunta las fotos.</p><ul class="hist" id="plist"></ul></details>
+<style>
+.vou{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:14px}
+.vou .ph{width:96px;height:96px;border-radius:14px;background:var(--lav);display:grid;place-items:center;overflow:hidden;font-size:12px;color:var(--mut);text-align:center}
+.vou .ph img{width:100%;height:100%;object-fit:cover}
+.vou input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+#vst{font-size:14px;margin:8px 0 0}
+.rb .sel{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--mint);color:var(--mintk);font-weight:700}
+.rb .sel.none{background:var(--soft);color:var(--mut);font-weight:400}
+.rb .alts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dir{background:var(--peach);color:var(--peachk);border:1.5px solid var(--peachb);border-radius:18px;padding:14px}
+.dir .hint{color:inherit}
+.dir .va{font-size:19px;font-weight:800;margin:4px 0 12px}
+.pc{background:var(--soft);border-radius:18px;padding:14px}
+.pc textarea{background:var(--bg)}
+.qty{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.qty .seg{display:flex;gap:4px}
+.qty .seg .chip{min-width:44px;padding:8px 0;text-align:center;border-radius:10px}
+</style>
+<section>
+<h2>Voucher <span>se lee solo</span></h2>
+<div class="vou">
+<div class="ph" id="vph">Sin foto</div>
+<div>
+<div class="row"><label class="btn mint" for="vfile">Sacar foto</label><label class="btn" for="vgal">Elegir de galería</label></div>
+<input type="file" id="vfile" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0"><input type="file" id="vgal" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
+<p id="vst" role="status" aria-live="polite">Saca la foto recta y con luz: se llenan RUT, código, nombre, rubro y dirección.</p>
+</div>
+</div>
+</section>
+<section id="s0"><h2>Comercio</h2></section>
+<section id="s1"><h2>Visita</h2></section>
+<section id="s2"><h2>Implementación</h2></section>
+
+<style>
+details{border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:12px 0;background:var(--soft)}
+details[open]{padding-bottom:16px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.hist{list-style:none;padding:0;margin:8px 0 0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.hist a{color:inherit}
+.pend{background:var(--peach);border-color:var(--peachb);color:var(--peachk)}
+.pend .hint{color:inherit}
+.hist .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hist .acts .btn{min-height:40px;padding:6px 12px;font-size:14px}
+.hist li.pi{display:block}
+.toast{position:fixed;left:16px;right:16px;bottom:150px;max-width:600px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;z-index:5}
+.falta{outline:2px dashed var(--warn);outline-offset:4px;border-radius:12px}
+span.falta{color:var(--warn);font-weight:700;outline:0}
+.aviso{max-width:608px;margin:14px auto 0;background:var(--peach);color:var(--peachk);border:1.5px solid var(--peachb);border-radius:16px;padding:12px 14px;font-size:14px}
+@media(max-width:640px){.aviso{margin:14px 16px 0}}
+.tabs{display:flex;gap:8px;max-width:640px;margin:14px auto 0;padding:0 16px}
+.tabs button{flex:1;min-height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font:800 15px Nunito,sans-serif;color:var(--mut);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--lav);color:var(--lavk);border-color:var(--lavb)}
+body.enruta{padding-bottom:30px}
+.rprog{display:flex;height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.rprog .pv{background:var(--mintb)}.rprog .pn{background:var(--peachb)}
+.rlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.ri{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.ri.okv{background:var(--mint);border-color:var(--mintb);color:var(--mintk)}
+.ri.okn{background:var(--peach);border-color:var(--peachb);color:var(--peachk)}
+.rh{display:flex;gap:12px;align-items:baseline}
+.rn{font-size:26px;font-weight:800;min-width:64px}
+.rc small{font-weight:600}
+.rs{margin:6px 0 0;font-weight:700;font-size:14px}
+.ri .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ri .acts .btn{flex:1 1 130px;min-height:44px}
+.rsw{max-width:640px;margin:18px auto 0}
+.rcab{list-style:none;font-weight:800;font-size:15px;color:var(--lavk);background:var(--lav);border-radius:10px;padding:6px 12px;margin-top:6px}
+.mot{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cauto{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cauto .chip{display:flex;justify-content:space-between;gap:10px;border-radius:14px;width:100%}
+.cauto small,.ri small.nuevo{font-size:12px;font-weight:700;color:var(--lavk);background:var(--lav);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.rnums{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rnums p{width:100%;margin:0;font-size:13px;font-weight:700;color:var(--mut)}
+.csug{margin-top:8px;background:var(--sky);color:var(--skyk);border:1.5px solid var(--skyb);border-radius:14px;padding:10px 12px}
+.csug p{margin:0 0 8px;font-weight:700;font-size:14px}
+.csug .chips .chip{font-size:13px}
+.gps{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<details id="dfix"><summary>Mis datos fijos</summary>
+<div class="f"><label for="email">Tu correo (el del formulario)</label><input type="email" id="email" autocomplete="email" placeholder="nombre@gmail.com"></div>
+<p class="hint">Tipo de visita, comuna, ciudad, región y tipo de lugar se recuerdan solos entre visitas.</p>
+</details>
+<details id="dhist"><summary>Visitas de hoy</summary><ul class="hist" id="hist"></ul></details>
+<details id="dform"><summary>Formulario de la semana</summary>
+<p class="hint" id="fcur"></p>
+<p class="hint">Si llega un formulario nuevo: ábrelo en el computador, guárdalo con Ctrl + S ("Página web, solo HTML") y cárgalo aquí. La herramienta reconoce las preguntas por su nombre.</p>
+<div class="row" style="margin-top:10px">
+<label class="btn" for="ffile">Cargar formulario nuevo</label>
+<input type="file" id="ffile" accept=".html,.htm,.mhtml,.mht,text/html" style="position:absolute;width:1px;height:1px;opacity:0">
+<button class="btn" id="freset" type="button">Volver al original</button>
+</div>
+<p class="hint" id="fmsg" role="status" aria-live="polite"></p>
+</details>
+</div>
+<div id="vR" hidden>
+<div id="rSw" class="rsw" hidden></div>
+<section id="rLoad"><h2>Cargar ruta</h2>
+<p class="hint" style="margin:0 0 12px">Sube el PDF o Excel de la ruta, o sácale una foto a la hoja impresa. Después vas marcando cada dirección mientras caminas.</p>
+<div class="row"><label class="btn mint" for="rfile">Subir PDF o Excel</label><input type="file" id="rfile" accept=".pdf,.xlsx,.xls,.csv,application/pdf" style="position:absolute;width:1px;height:1px;opacity:0">
+<label class="btn" for="rfoto">Foto de la hoja</label><input type="file" id="rfoto" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0">
+<label class="btn" for="rgal">Foto desde galería</label><input type="file" id="rgal" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+<p class="hint" id="rst" role="status" aria-live="polite"></p></section>
+<section id="rAct" hidden></section>
+<details id="rHist" hidden><summary>Rutas guardadas</summary><ul class="hist" id="rlist"></ul></details>
+</div>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -6px 20px light-dark(rgba(60,50,120,.08),rgba(0,0,0,.4));padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:640px;margin:0 auto}
+#miss{font-size:13px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#miss.alerta{white-space:normal;background:var(--peach);color:var(--peachk);border:1.5px solid var(--peachb);border-radius:12px;padding:8px 10px;font-weight:700}
+.bar .row{flex-wrap:nowrap;gap:8px}.bar .row>*{flex:0 0 auto;padding:10px 12px}.bar .row>a{flex:1 1 auto}
+.bar .row>a{flex:2 1 200px}
+.photos{font-size:12px;color:var(--mut);margin:8px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<div class="bar"><div class="in">
+<p id="miss" aria-live="polite" role="button" tabindex="0"></p>
+<div class="row">
+<a class="btn pri" id="open" href="#" target="_blank" rel="noopener">Abrir formulario</a>
+<button class="btn" id="pend" type="button">Pendiente</button>
+<button class="btn" id="nueva" type="button">Nueva</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<p class="photos">Adjuntas en el formulario: voucher (pág. 2) · fachada, POP ext. e int. (pág. 4)</p>
+</div></div>
+
+<script>
+{
+const CFG0={"path":"e/1FAIpQLSdGQ5AZxKmMPR0YWTxxfsI5f2wmFzpz29wZyjrVLR_fKeDCSg","title":"IMPLEMENTACION NUEVO POP - 12 DIC - 2º semana","q":{"RE IMPLEMENTADO":{"e":1905104645,"r":1,"o":["SI","NO"]},"RUT COMERCIO":{"e":997085350,"r":1,"o":null},"CODIGO DE COMERCIO":{"e":1004737043,"r":1,"o":null},"RAZÓN SOCIAL":{"e":718148968,"r":1,"o":null},"NOMBRE DE FANTASIA":{"e":1908560496,"r":1,"o":null},"RUBRO TBK":{"e":438652128,"r":1,"o":["ABASTECIMIENTO DE INSUMO Y MAT. PRIMA","ABOGADOS","ABONOS E INSECTICIDAS","ACADEMIAS DE MUSICA Y DANZA","ADMINISTRACION DE EDIFICIOS Y CONDOMINIOS","ADMINISTRADORES DE FONDOS DE INVERSION","ADMINISTRADORES DE FONDOS DE VIVIENDA","ADMINISTRADORES DE FONDOS MUTUOS","ADMINISTRADORES DE PUERTOS","ADMINISTRADORES PREVISIONAL VOLUNTARIO","AEROLINEAS","AFINIDADES NO BENEFICAS","AFP","AGENCIA DE EMPLO","AGENCIA DE VALORES","AIRE ACONDICIONADO Y VENTILACION","RENT A CAR","ALFOMBRAS","ALIMENTOS EN GENERAL","AMBULANCIA","ANIMALES DOMESTICOS","ANTIGUEDADES","APART HOTEL","APUESTAS Y JUEGOS DE AZAR","ARMERIAS","ARQUITECTOS","ARREGLOS FLORALES","ARRIENDOS DE AUTOMOVILES","ARRIENDOS DE MOTOS","ARTES, GRAFICAS E IMPRENTA","ARTESANIAS","ARTICULOS DE CUERO","ARTICULOS DE CUMPLEAÑOS Y BROMA","ARTICULOS DE REGALO Y SOUVENIRS","ARTICULOS ELECTRONICOS","ARTICULOS MEDICOS Y DENTALES","ARTICULOS ORTOPEDICOS","ARTICULOS PARA CAMPING","ARTICULOS PARA COCINA","ARTICULOS PARA DEPORTE Y CAMPING","ARTICULOS PARA HOMBRES","ARTICULOS PARA MATRIMONIO, BAUTIZO, COMUNIONES","ARTICULOS PARA MUJER","ARTICULOS, SISTEMAS ELECTRICOS Y ELECTRONICOS","BALDOSAS Y PISO","BANCA SEGURA","BANQUETEROS Y AFINES","BARES, PUBS Y FUENTES DE SODA","BARRACAS DE FIERRO","BARRACAS DE FIERRO Y MADERA","BICICLETAS Y RODADOS","BOITES Y CLUBES NOCTURNOS","BOTILLERIAS","BUSES","CAFETERIAS Y SALONES DE TE","CALZADOS PARA HOMBRES","CALZADOS PARA MUJER","CALZADOS PARA NINOS Y GUAGUAS","CAMPING Y CAMPAMENTOS","CANCHAS DE TENIS Y CENTRO DEPORTIVOS","CANCHAS PARA BOLOS","CANDIDATURAS POLITICAS","CARNICERIAS, FRIGORIFICOS","CARTERAS","CASAS DE CAMBIO","CASAS DE REMATE","CASAS DE REPOSO","CASINOS DE JUEGOS","CEMENTARIOS","CENTROS DE EVENTOS","CENTROS INVERNALES","CENTROS MEDICOS","CERRAJERIA","CINES","CLINICAS (MEDICAS)","CLINICAS DENTALES","CLINICAS PSIQUITARAS","CLINICAS VETERINARIAS","CLUBES SOCIALES","COLEGIOS AFINIDADES","COLEGIOS Y AGRUPACIONES PROFESIONALES","COLEGIOS Y ESTABLECIMIENTOS EDUCACIONALES","COMBUSTIBLE","COMIDAS PREPARADAS","COMPANIAS DE GAS LICUADO","COMPANIAS NAVIERAS Y CRUCEROS","COMPRA VENTA DE AUTOS","COMPRA VENTA Y ARRIENDO DE MOTOS","CINFITERIAS Y BOMBONERIAS","CONSERVADORES","CONSTRUCTORAS","COOPERATIVAS","CORDONERIAS Y PAQUETERIAS","CORREDORES DE BOLSA","CORREDORES DE PROPIEDADES","CORREDORES SEGUROS","CORTINAS Y TAPICES","CRISTALERIAS","CUPONERAS","DENTISTAS","DISCOS Y CASSETTE","DISCOTHEQUES","EDITORIALES","ELECTRICAS","ELECTRICCAS VIP","EMPRESAS DE FACTORING","EMPRESAS DE LEASING","ENTIDADES GREMIALES","ENTRETENIMIENTOS ELECTRONICOS PARQUE DIVERSIONES","EQUIPOS COMPUTACIONALES Y ACCESORIOS","ESCUELAS DE CONDUCTORES","ESCUELAS DE IDIOMAS","ESTACIONAMIENTOS DE AUTOMOVILES","ESTADIOS Y CLUBES DEPORTIVOS","FARMACIAS","FASTO FOOD","FEE TRANSPORTES","FERIAS LIBRES Y MECADO DE ALIMENTACION","FERRETERIAS","FERRETERIAS VENTA EMPRESA","FERROCARILES","FINANCIAMIENTO AUTOMOTRIZ","FOTOCOPIAS","FUMIGACION Y DESINFECCION","FUNERARIAS","GALERIAS DE ARTE Y ARTICULOS DE ARTE","GALPONES METALICOS","GARAJES","GAS NATURAL","GAS NATURAL VIP","GASFITERIAS","GIMNASIOS E INSTIRUTOS DE CULTURA FISICA","GOL","GRANDES TIENDAS","HELADERIAS","HIPODROMOS","HOMEOPATIAS","HOSPITALES","HOTELES","IMPERMEABILIZACIONES","IMPORTADORES Y DISTRIBUIDORES DE AUTOS","IMPRENTAS","INMOBILIARIAS","INST. PROFESIONALES Y CENTRO FORMACION TECNICA","INSTALACIONES ELECTRICAS","INSTALACIONES SANITARIAS","INSTRUMENTOS MUSICALES","ISAPRES","JARDINES INFANTILES","JOYERIAS Y RELOJERIAS","JUGUETERIAS","KINESIOLOGOS","KIOSKOS","LABORATORIOS CLINICOS","LABORATORIOS MEDICOS Y DENTALES","LAMPARAS","LAVANDERIAS Y TINTORERIAS","LIBRERIAS","LIMPIEZA DE ALFOMBRAS Y TAPICES","LINEAS AEREAS","MALETERIAS","MAQUINARIAS Y HERRAMIENTAS","MAQUINAS DE COSER Y/O TEJER","MAQUINAS PARA OFICINAS","MARTILLEROS PUBLICOS","MATERIALES DE CONSTRUCCION","MEDICOS","MEMBRESIAS DE SERVICIOS TURISTICOS","MENAJE Y CRISTALERIAS","MINIMARKET","MINORISTAS DUALES","MONORISTAS PUROS","MOTELES","MUDANZAS Y FLETES","MUEBLERIAS","MUEBLES Y ARTICULOS DE DORMITORIO","MUBELES DE COCINA","MUEBLES DE MIMBRE","MUEBLES DE TERRAZA Y MIMBRE","MUEBLES PARA OFICINA","MUTUARIAS","NEUMATICOS Y BATERIAS","NINERAS","NOTARIAS","OFICINAS DE ARQUITECTOS","OFICINAS DE INGENERIA","OPERADORES MAYORISTAS","OPTICAS","ORTOPEDISTAS","OTROS CONTRATISTAS","OTROS DE DEPORTES NO CLASIFICADO","SERVICIOS","OTROS DE TRANSPORTE NO CLASIFICADO","OTROS DEL RUBRO ALIMENTOS","OTROS DEL RUBRO ENTRETENIMIENTO","OTROS DEL RUBRO ESPECIALIDADES","OTROS DEL RUBRO PARA EL HOGAR","OTROS DEL RUBRO SALUD","OTROS PROFESIONALES","OTROS SERVICIOS DEL RUBRO SERVICIOS","OTROS SERVICIOS FINANCIEROS","PANADERIAS","PANTALONES","PAPELES MURALES","PARAGUAS","PARTIDOS POLITICOS","PASTELERIAS","PEAJES URBANOS E INTERUBANOS","PELETERIAS","PELUCAS Y POSTIZOS","PELUQUERIAS PARA ANIMALES","PELUQUERIAS PARA CABALLEROS","PELUQUERIAS Y SALONES DE BELLEZA","PERFILES DE ALUMINIO","PERFUMERIAS","PERSIANAS","PERSIANAS Y VENTANAS","PESCADERIAS (MARISCOS)","PINTURAS","PISCINAS","PIZZERIAS","PLASTICOS","PODOLOGISTAS","POSTERS","PRACTICANTES Y ENFERMERAS","PREUNIVERSITARIOS","PSICOLOGOS Y PSIQUIATRAS","RADIOS TAXIS Y LIMUSINAS","RADIOLOGIA","RECAUCHAJES Y VULCANIZACION","REJAS METALICAS","REPARACION RADIO Y TELEVISION","REPARADORA DE CALZADOS","REPUESTOS Y ACCESORIOS","RESIDENCIALES","RESTAURANTE DE HOTEL","RESTAURANTES","REVISIONES TECNICAS","REVISTAS PERIODICOS Y SUSCRIPCIONES","RIEGO DE JARDINES","ROPA DE CAMA","ROPA INTERIOR PARA MUJER","ROPA MATERNAL","ROTISERIA (FIAMBRERIA)","SABANAS Y TOALLAS","SALAS CUNAS","SALONES DE BELLEZA Y COSMETOLOGIA","SALONES DE ESTETICA CORPORAL","SALONES DE MASAJE","SANITARIAS","SANITARIAS VIP","SANITARIOS","SANITARIOS Y ARTICULOS PARA EL BANO","SASTRERIAS, COSTURERIAS Y REPARACION","SEGURO DE VIDA","SEGUROS GANERALES","SERV. DE EDUACION NO CLASIFICADO EN OTRO LUGAR","SERVICIOS CONTRATISTAS MENORES","SERVICIOS COURIER","SERVICIOS DE ASEO Y MANTENCION","SERVICIOS DE CONTABILIDAD Y AUDITORIA","SERVICIO DE REMOLQUE","SERVICIO DE SEGURIDAD","SERVICIOS DECORACION DE INTERIORES","SERVICIOS ESPECIALIZADOS AUTOMOTRICES","SERVICIOS INTERNET","SERVICIOS TELECOMUNICACIONES","SERVICIOS VETERINARIOS","SUPERMERCADOS","SUPERMARCADOS CASO A CASO","TATUAJES Y PERFORACIONES DE PARTE DEL CUERPO","TAXIS AEREOS","TEATROS","TELEFONIA FIJA","TELEFONIA FIJA VIP","TELEFONIA MOVIL","TERMAS","TICKETERAS","TIEMPO COMPARTIDO","TIENDA DE ELECTRODOMESTICOS Y ELECTRONICOS","TIENDA DE GENEROS Y TEXTILES","TIENDAS DE ARTE Y REVELADOS","TIENDA DE ARTICULOS PARA PISCINA","TIENDA DE CALZADOS PARA LA FAMILIA","TIENAS DE CONVENIENCIA","TIENDAS DE LANAS","TIENDA DE ROPA PARA LA FAMILIA","TIENDA LIBRES DE IMPUESTOS","TIENDA PARA NINOS Y GUAGUAS","TIENDAS POR DEPARTAMENTO","TIENDAS Y FABRICAS DE TEJIDOS","TURISMO AVENTURA","TV CABLE/SERV.INTERNET","UNIVERSIDADES","UNIVERSIDADES AFINIDADES","VENTAS DE EMBARCACIONES Y AFINES","VESTUARIO DEPORTIVO","VESTUARIO PARA GUGUAS","VESTUARIO PARA HOMBRES","VESTUARIO PARA MUJERES","VESTUARIO PARA NINOS","VIDEO CLUBES","VIDRIERIAS Y PAPELES MURALES","VINO Y LICORES","VIVEROS, CESPED Y JARDINES"]},"PRODUCTO TBK":{"e":1603882720,"r":1,"o":["POS INALÁMBRICO (MOVE 5000)","POS FIJO","POS INALÁMBRICO (SMART POS)","POS INALÁMBRICO (POCKET POS)","POS INALÁMBRICO (MOBILE POS)","NO TIENE"]},"TIPO DE VISITAS":{"e":2134276176,"r":1,"o":["BARRIDO","BASE - CAMPAÑA REACTIVACION","BASE - CAMPAÑA IMPULSA TU NEGOCIO","BASE - REFERENCIA"]},"FECHA DE VISITA":{"e":2091984218,"r":1,"o":null},"NOMBRE DE CALLE":{"e":266282796,"r":1,"o":null},"NUMERACION DE CALLE":{"e":394444647,"r":1,"o":null},"Nº LOCAL":{"e":627415301,"r":0,"o":null},"COMUNA":{"e":648844663,"r":1,"o":["SANTIAGO CENTRO","OTRA"]},"CIUDAD":{"e":1426891981,"r":1,"o":["SANTIAGO","OTRA"]},"REGION":{"e":548984768,"r":1,"o":["XIII REGION METROPOLITANA","OTRA"]},"TIPO LUGAR COMERCIO":{"e":46789633,"r":1,"o":["LOCAL","BLOCK","DEPARTAMENTO","TERRENO","PARCELA"]},"CLASIFICACIÓN QUIEN RECIBE AL TRADER":{"e":173778076,"r":0,"o":["DUEÑO","EMPLEADO","FAMILIAR","AMIGO","REPRESENTANTE LEGAL"]},"CLASIFICACIÓN DEL CONTACTO ENTREGADO":{"e":1340335929,"r":0,"o":["DUEÑO","EMPLEADO","FAMILIAR","AMIGO","REPRESENTANTE LEGAL"]},"NOMBRE DEL CONTACTO":{"e":1058664162,"r":0,"o":null},"CELULAR DEL CONTACTO":{"e":1809422755,"r":0,"o":null},"MAIL DEL CONTACTO":{"e":903236308,"r":0,"o":null},"IMPLEMENTACION DE POP":{"e":836252806,"r":1,"o":["SI","NO"]},"MOTIVO DE NO IMPLEMENTACION":{"e":78215943,"r":0,"o":["CERRADO AL MOMENTO DE LA VISITA","DIRECCIÓN NO CORRESPONDE","LOCAL NO EXISTE, SE VENDIÓ, SE ARRIENDA, CERRADO PERMANENTE","RECINTO PRIVADO, REQUIERE PERMISO PREVIO","DESAFILIADO Y NO TIENE TBK","NO SE ENCUENTRA EL DUEÑO, NO AUTORIZADO","NO QUIERE POP"]},"ABIERTO / CERRADO":{"e":571923892,"r":0,"o":["1","2","3","0"]},"ADHESIVO ACCESO":{"e":1368164586,"r":0,"o":["1","2","3","0"]},"FLANGE TRANSBANK":{"e":387932346,"r":0,"o":["1","2","3","0"]},"STOPPER CAJA":{"e":1364586555,"r":0,"o":["1","2","3","0"]},"COLGANTE":{"e":1902762891,"r":0,"o":["1","2","3","0"]},"FOLLETO":{"e":179863941,"r":0,"o":["1","2","3","0"]},"CAPACITACIÓN":{"e":1040096522,"r":0,"o":["SI","NO"]},"COMPETENCIA":{"e":2045000077,"r":0,"o":["NO","GETNET","COMPRA AQUI","SUMUP","TUU","KLAP","MERCADO PAGO","BCI PAGO","BANCHILE PAGO","FUDO","VIRTUAL POS"]},"GESTION POST VENTA":{"e":831227823,"r":0,"o":["NO REQUIERE","CONECTIVIDAD - PROBLEMAS DE SEÑAL","INSUMOS - ROLLOS DE PAPEL","INSUMOS - CARGADORES O ACCESORIOS","EQUIPOS - ATENCIÓN TÉCNICA","EQUIPOS - CAMBIO EQUIPO DEFECTUOSO","EQUIPOS - UPGRADE EQUIPO MAS MODERNO","EQUIPOS - CAMBIO SOLUCION INTEGRADA","EQUIPOS - EQUIPO ADICIONAL","EQUIPOS - RETIRO DE EQUIPO","COMERCIAL -  PROBLEMA BOLETA","COMERCIAL - PROBLEMA ABONOS RECIBIDOS","COMERCIAL - CONDICIONES VS COMPETENCIA","COMERCIAL - OTRO"]},"OBSERVACION DE LA GESTION":{"e":1614522867,"r":0,"o":null},"MATERIAL POP GRANDE":{"e":1609746017,"r":0,"o":["PIZARRA PALOMA","NOMAD","BICICLETERO","MATERIAL RESTAURANTE","ATRIL RESTAURANTE","PET FRENDLY"]}}};
+const {SIN,COM:COMA}={"SIN": {"FERRETERIAS": "ferreteria herramienta herramientas clavos tornillos martillo taladro pernos candado ferre", "REPUESTOS Y ACCESORIOS": "repuestos repuesto auto autos automotriz autopartes partes piezas accesorios auto frenos embrague filtros lubricentro aceite motor", "SERVICIOS ESPECIALIZADOS AUTOMOTRICES": "taller mecanico mecanica automotriz desabolladura pintura auto lavado autos car wash alineacion", "NEUMATICOS Y BATERIAS": "neumaticos llantas ruedas gomas baterias bateria auto", "RECAUCHAJES Y VULCANIZACION": "vulca vulcanizacion vulcanizadora parche neumatico recauchaje pinchazo", "MINIMARKET": "minimarket almacen negocio barrio abarrotes despensa emporio provisiones", "TIENAS DE CONVENIENCIA": "tienda conveniencia ok market oxxo pronto upa 24 horas", "SUPERMERCADOS": "supermercado super mercado", "BOTILLERIAS": "botilleria copete cerveza licoreria depósito alcohol", "VINO Y LICORES": "vinos licores vineria destileria", "PANADERIAS": "panaderia pan amasanderia hallullas marraqueta", "PASTELERIAS": "pasteleria tortas kuchen dulces reposteria queque", "CINFITERIAS Y BOMBONERIAS": "confiteria bomboneria chocolates dulceria golosinas", "HELADERIAS": "heladeria helados", "CARNICERIAS, FRIGORIFICOS": "carniceria carne carnes pollo polleria frigorifico", "PESCADERIAS (MARISCOS)": "pescaderia pescado mariscos", "ROTISERIA (FIAMBRERIA)": "rotiseria fiambreria fiambres cecinas quesos", "FERIAS LIBRES Y MECADO DE ALIMENTACION": "feria verduleria verduras frutas fruteria mercado vega", "ALIMENTOS EN GENERAL": "alimentos comestibles granos frutos secos distribuidora alimentos", "COMIDAS PREPARADAS": "comida preparada colaciones almuerzos cocineria empanadas sushi delivery", "FASTO FOOD": "comida rapida fast food completos hamburguesas sandwich sangucheria papas fritas churrascos", "PIZZERIAS": "pizzeria pizza pizzas", "RESTAURANTES": "restaurante restoran restaurant picada comida cocina", "CAFETERIAS Y SALONES DE TE": "cafeteria cafe cafes salon te coffee", "BARES, PUBS Y FUENTES DE SODA": "bar pub schoperia fuente soda cerveceria", "KIOSKOS": "kiosko kiosco quiosco diarios", "FARMACIAS": "farmacia remedios medicamentos drogueria", "OPTICAS": "optica lentes anteojos", "PERFUMERIAS": "perfumeria perfumes cosmeticos maquillaje", "PELUQUERIAS Y SALONES DE BELLEZA": "peluqueria salon belleza uñas manicure estilista", "PELUQUERIAS PARA CABALLEROS": "barberia barber barbero peluqueria hombres", "PELUQUERIAS PARA ANIMALES": "peluqueria canina mascotas grooming", "ANIMALES DOMESTICOS": "mascotas pet shop petshop alimento perros gatos", "CLINICAS VETERINARIAS": "veterinaria veterinario clinica veterinaria", "LIBRERIAS": "libreria utiles escolares papeleria cuadernos libros", "FOTOCOPIAS": "fotocopias impresiones copias ciber", "IMPRENTAS": "imprenta impresion grafica", "JUGUETERIAS": "jugueteria juguetes", "JOYERIAS Y RELOJERIAS": "joyeria relojeria joyas relojes bisuteria", "TIENDA DE ROPA PARA LA FAMILIA": "ropa tienda ropa vestuario boutique", "VESTUARIO PARA MUJERES": "ropa mujer dama boutique femenina", "VESTUARIO PARA HOMBRES": "ropa hombre caballero", "VESTUARIO PARA NINOS": "ropa niños infantil", "VESTUARIO DEPORTIVO": "ropa deportiva deportes zapatillas sport sports deporte deportivo", "TIENDA DE CALZADOS PARA LA FAMILIA": "zapateria zapatos calzado zapatillas", "REPARADORA DE CALZADOS": "reparacion calzado zapatero remendon", "SASTRERIAS, COSTURERIAS Y REPARACION": "costureria modista arreglos ropa sastre", "LAVANDERIAS Y TINTORERIAS": "lavanderia tintoreria lavaseco", "TIENDA DE ELECTRODOMESTICOS Y ELECTRONICOS": "electrodomesticos electronica televisores refrigeradores lavadoras", "TELEFONIA MOVIL": "celulares celular telefonos accesorios celular carcasas reparacion celulares", "EQUIPOS COMPUTACIONALES Y ACCESORIOS": "computacion computadores notebooks informatica impresoras", "MATERIALES DE CONSTRUCCION": "materiales construccion cemento ladrillos", "BARRACAS DE FIERRO Y MADERA": "barraca madera maderas fierro", "PINTURAS": "pinturas pintura", "VIDRIERIAS Y PAPELES MURALES": "vidrieria vidrios espejos", "CERRAJERIA": "cerrajeria llaves copias llaves cerrajero", "GASFITERIAS": "gasfiter gasfiteria plomeria", "MUEBLERIAS": "muebleria muebles", "ARREGLOS FLORALES": "floreria flores arreglos florales", "VIVEROS, CESPED Y JARDINES": "vivero plantas jardin jardineria", "GIMNASIOS E INSTIRUTOS DE CULTURA FISICA": "gimnasio gym crossfit", "COMBUSTIBLE": "bencinera servicentro gasolinera combustible bencina copec shell", "ESTACIONAMIENTOS DE AUTOMOVILES": "estacionamiento parking", "HOTELES": "hotel hostal", "RESIDENCIALES": "residencial pension", "DENTISTAS": "dentista odontologo", "CLINICAS DENTALES": "clinica dental", "CENTROS MEDICOS": "centro medico consulta", "BICICLETAS Y RODADOS": "bicicletas bicicleteria bici", "ARTICULOS DE REGALO Y SOUVENIRS": "regalos souvenirs bazar", "ARTICULOS DE CUMPLEAÑOS Y BROMA": "cotillon cumpleaños fiestas globos", "TIENDA DE GENEROS Y TEXTILES": "generos telas textiles paqueteria", "CORDONERIAS Y PAQUETERIAS": "paqueteria merceria cordoneria botones hilos", "PLASTICOS": "plasticos desechables", "MENAJE Y CRISTALERIAS": "menaje bazar loza", "SALONES DE ESTETICA CORPORAL": "estetica depilacion spa", "TATUAJES Y PERFORACIONES DE PARTE DEL CUERPO": "tatuajes tattoo piercing", "INSTRUMENTOS MUSICALES": "instrumentos musica guitarras", "SERVICIOS COURIER": "courier envios encomiendas", "MAQUINARIAS Y HERRAMIENTAS": "maquinaria maquinas industriales herramientas electricas", "ARTICULOS PARA DEPORTE Y CAMPING": "deporte deportes sport sports camping implementos deportivos"}, "COM": ["FERRETERIAS", "REPUESTOS Y ACCESORIOS", "MINIMARKET", "BOTILLERIAS", "PANADERIAS", "PASTELERIAS", "FASTO FOOD", "RESTAURANTES", "COMIDAS PREPARADAS", "CAFETERIAS Y SALONES DE TE", "PELUQUERIAS Y SALONES DE BELLEZA", "VESTUARIO PARA MUJERES", "TIENDA DE ROPA PARA LA FAMILIA", "LIBRERIAS", "FARMACIAS", "TELEFONIA MOVIL", "ANIMALES DOMESTICOS", "CARNICERIAS, FRIGORIFICOS", "FERIAS LIBRES Y MECADO DE ALIMENTACION", "SERVICIOS ESPECIALIZADOS AUTOMOTRICES", "KIOSKOS", "OPTICAS", "JUGUETERIAS", "ARTICULOS DE REGALO Y SOUVENIRS"]};
+const COM=new Set(COMA);
+const FIJOS=["TIPO DE VISITAS","COMUNA","CIUDAD","REGION","TIPO LUGAR COMERCIO"];
+const DEF={"TIPO DE VISITAS":"BARRIDO","COMUNA":"SANTIAGO CENTRO","CIUDAD":"SANTIAGO","REGION":"XIII REGION METROPOLITANA","TIPO LUGAR COMERCIO":"LOCAL","RE IMPLEMENTADO":"NO"};
+const QTY=["ABIERTO / CERRADO","ADHESIVO ACCESO","FLANGE TRANSBANK","STOPPER CAJA","COLGANTE","FOLLETO"];
+const SECS=[
+ [["RE IMPLEMENTADO","one"],["RUT COMERCIO","txt","text","76.123.456-7 (puntos y guion se ponen solos)"],["CODIGO DE COMERCIO","txt","numeric","52989561 (el 5970 inicial se quita solo)"],["RAZÓN SOCIAL","txt"],["NOMBRE DE FANTASIA","txt"],["RUBRO TBK","rubro"],["PRODUCTO TBK","many"]],
+ [["TIPO DE VISITAS","one"],["FECHA DE VISITA","date"],["__DIR","dir"],["__GPS","gps"],["NOMBRE DE CALLE","txt"],["NUMERACION DE CALLE","txt","numeric"],["Nº LOCAL","txt"],["COMUNA","one"],["CIUDAD","one"],["REGION","one"],["TIPO LUGAR COMERCIO","one"],["CLASIFICACIÓN QUIEN RECIBE AL TRADER","one"],["__PASTE","paste"],["CLASIFICACIÓN DEL CONTACTO ENTREGADO","one"],["NOMBRE DEL CONTACTO","txt"],["CELULAR DEL CONTACTO","txt","tel","+56 9 ..."],["MAIL DEL CONTACTO","txt","email"]],
+ [["IMPLEMENTACION DE POP","one"],["MOTIVO DE NO IMPLEMENTACION","one"],["__QTY","qty"],["CAPACITACIÓN","one"],["COMPETENCIA","many"],["GESTION POST VENTA","many"],["MATERIAL POP GRANDE","one"],["OBSERVACION DE LA GESTION","area"]]
+];
+
+const UPK=new Set(SECS.flat().filter(d=>(d[1]==="txt"||d[1]==="area")&&d[2]!=="email"&&d[2]!=="tel").map(d=>d[0]));
+const up=s=>String(s||"").toLocaleUpperCase("es-CL");
+const ls={get(k,d){try{const v=localStorage.getItem("pop."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pop."+k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+const el=(t,a={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const c of kids)if(c!=null)e.append(c);return e};
+const nice=s=>{const t=s.toLowerCase();return (t.charAt(0).toUpperCase()+t.slice(1)).replace(/\b(tbk|pop|rut|pos|sumup|tuu|bci|xiii)\b/gi,m=>m.toUpperCase())};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoy=()=>ymd(new Date());
+/* ---------- calles conocidas ---------- */
+const CALLES=("AVENIDA LIBERTADOR BERNARDO O'HIGGINS|SAN DIEGO|SANTA ROSA|NATANIEL COX|AVENIDA VICUÑA MACKENNA|AVENIDA PORTUGAL|CARMEN|LIRA|SAN ISIDRO|SAN FRANCISCO|ARTURO PRAT|SERRANO|ZENTENO|SAN IGNACIO|CASTRO|AVENIDA VIEL|BASCUÑAN GUERRERO|AVENIDA ESPAÑA|AVENIDA REPUBLICA|ALMIRANTE BARROSO|AVENIDA RICARDO CUMMING|AVENIDA BRASIL|MANUEL RODRIGUEZ|AVENIDA NORTE SUR|AVENIDA GENERAL BULNES|MAIPU|ESPERANZA|LIBERTAD|CHACABUCO|AVENIDA EXPOSICION|AVENIDA MATUCANA|SAN BORJA|AVENIDA MANUEL ANTONIO MATTA|ÑUBLE|FRANKLIN|BIOBIO|SIERRA BELLA|AVENIDA DIEZ DE JULIO|COQUIMBO|COPIAPO|ATACAMA|SANTA ISABEL|MARIN|ARGOMEDO|CURICO|TARAPACA|EYZAGUIRRE|ALONSO OVALLE|PORVENIR|AGUSTINAS|HUERFANOS|COMPAÑIA DE JESUS|CATEDRAL|MONEDA|MERCED|MONJITAS|SANTO DOMINGO|ROSAS|SAN PABLO|SAN MARTIN|MAC IVER|PASEO AHUMADA|ESTADO|BANDERA|MORANDE|TEATINOS|AMUNATEGUI|SAN ANTONIO|MIRAFLORES|ERASMO ESCALA|CIENFUEGOS|AVENIDA SANTA MARIA|AVENIDA PRESIDENTE BALMACEDA|GENERAL MACKENNA|21 DE MAYO|PUENTE|JOSE VICTORINO LASTARRIA|JOSE MIGUEL DE LA BARRA|NUEVA YORK|LA BOLSA|ROMERO|SAZIE|GORBEA|TOESCA|GRAJALES|DOMEYKO|ECHAURREN|SALVADOR SANFUENTES|AVENIDA BLANCO ENCALADA|RONDIZZONI|BEAUCHEFF|ABATE MOLINA|CONFERENCIA|AVENIDA PEDRO MONTT|TUPPER|GAY|CONDOR|FANOR VELASCO|DIECIOCHO|LORD COCHRANE|MADRID|AVENIDA PROVIDENCIA|AVENIDA NUEVA PROVIDENCIA|AVENIDA ANDRES BELLO|AVENIDA APOQUINDO|AVENIDA LAS CONDES|AVENIDA VITACURA|AVENIDA PRESIDENTE KENNEDY|AVENIDA TOBALABA|AVENIDA LOS LEONES|AVENIDA PEDRO DE VALDIVIA|AVENIDA MANUEL MONTT|AVENIDA RICARDO LYON|AVENIDA SALVADOR|AVENIDA ANTONIO VARAS|AVENIDA ELIODORO YAÑEZ|AVENIDA ITALIA|AVENIDA IRARRAZAVAL|AVENIDA GRECIA|AVENIDA JOSE PEDRO ALESSANDRI|AVENIDA MACUL|AVENIDA DEPARTAMENTAL|AVENIDA AMERICO VESPUCIO|AVENIDA LA FLORIDA|GRAN AVENIDA JOSE MIGUEL CARRERA|AVENIDA PAJARITOS|AVENIDA GENERAL VELASQUEZ|AVENIDA LAS REJAS|AVENIDA ECUADOR|AVENIDA INDEPENDENCIA|AVENIDA RECOLETA|AVENIDA PERU|AVENIDA EL SALTO|AVENIDA DORSAL|AVENIDA FERMIN VIVACETA|AVENIDA ZAÑARTU|AVENIDA FRANCISCO BILBAO|AVENIDA OSSA|AVENIDA SIMON BOLIVAR|AVENIDA LARRAIN|AVENIDA QUILIN|AVENIDA ROJAS MAGALLANES|AVENIDA CONCHA Y TORO|AVENIDA LO OVALLE|AVENIDA CARLOS VALDOVINOS|AVENIDA CLUB HIPICO|AVENIDA PEDRO AGUIRRE CERDA|AVENIDA CENTRAL|AVENIDA SANTA ROSA|AVENIDA DOMINGO SANTA MARIA|AVENIDA MAPOCHO|AVENIDA BELLAVISTA|PIO NONO|DARDIGNAC|CONSTITUCION|AVENIDA LA PAZ|AVENIDA RECOLETA|AVENIDA CARDENAL JOSE MARIA CARO|AVENIDA DIAGONAL PARAGUAY|PARAGUAY|AVENIDA CHILE ESPAÑA|AVENIDA MANQUEHUE|AVENIDA LA DEHESA|AVENIDA LAS PARCELAS|AVENIDA TOBALABA|AVENIDA PRINCIPE DE GALES|AVENIDA LARRAIN|AVENIDA LOS PRESIDENTES|AVENIDA LA REINA|AVENIDA OSSANDON|AVENIDA VICENTE VALDES|AVENIDA SANTA AMALIA|AVENIDA TRINIDAD|AVENIDA CAMILO HENRIQUEZ|AVENIDA SAN CARLOS|AVENIDA LOS PAJARITOS|AVENIDA AMERICO VESPUCIO NORTE|AVENIDA AMERICO VESPUCIO SUR|AVENIDA GENERAL OSCAR BONILLA|AVENIDA LA FLORIDA|AVENIDA SANTA RAQUEL|AVENIDA TOBALABA|SANTA ELENA|SANTA VICTORIA|COPIAPO|PORTALES|AVENIDA PORTALES|COVADONGA|AVENIDA MATTA|AVENIDA ISABEL RIQUELME|AVENIDA LO ESPEJO|AVENIDA LA CISTERNA|AVENIDA EL PARRON|AVENIDA OCHAGAVIA|AVENIDA LOS MORROS|AVENIDA PADRE HURTADO|AVENIDA BUZETA|AVENIDA LOURDES|AVENIDA 5 DE ABRIL|AVENIDA LAS TORRES|AVENIDA CERRILLOS|AVENIDA SALVADOR ALLENDE|AVENIDA LA MONEDA|AVENIDA HUECHURABA|AVENIDA EL GUANACO|AVENIDA PEDRO FONTOVA|AVENIDA EINSTEIN|AVENIDA DIEGO PORTALES|AVENIDA SANTA ROSA|AVENIDA BUSTAMANTE|SAN FRANCISCO DE BORJA|AVENIDA BEAUCHEF|VERGARA|EJERCITO LIBERTADOR|AVENIDA EJERCITO|CUMMING|AVENIDA MANUEL ANTONIO MATTA|ARAUCO|LORD COCHRANE|LIRA|PARQUE ALMAGRO|ALMAGRO|AVENIDA SANTA ISABEL|AVENIDA RAMON CARNICER|RAMON CARNICER|AVENIDA MARIN|AVENIDA CONDELL|CONDELL|AVENIDA SALVADOR|AVENIDA SEMINARIO|SEMINARIO|AVENIDA HOLANDA|AVENIDA MIGUEL CLARO|AVENIDA CARLOS ANTUNEZ|AVENIDA SUECIA|AVENIDA GENERAL HOLLEY|AVENIDA ISIDORA GOYENECHEA|AVENIDA EL BOSQUE|AVENIDA LUIS THAYER OJEDA|AVENIDA PADRE MARIANO|AVENIDA BRASILIA|AVENIDA HUELEN|AVENIDA LIRA|AVENIDA SAN DIEGO|AVENIDA SAN PABLO|AVENIDA MAPOCHO|AVENIDA CARRASCAL|AVENIDA JOSE JOAQUIN PEREZ|AVENIDA NEPTUNO|AVENIDA TENIENTE CRUZ|AVENIDA LAGUNA SUR").split("|");
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function tsim(a,b){const s=1-lev(a,b)/Math.max(a.length,b.length);return b.length>=2&&b.length<a.length&&a.startsWith(b)?Math.max(s,.5+.5*b.length/a.length):s}
+const CPRE=/^(AV|AVDA|AVD|AVE|AVENIDA|AVENIDAD|AVEN|CALLE|CLL|PASAJE|PJE|PSJE|PASEO|GRAN AVENIDA)\b\.?\s*/;
+const cnorm=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u0303\u0305-\u036f]/g,"").normalize("NFC").replace(/[^A-Z0-9Ñ ]/g," ").replace(/\s+/g," ").trim();
+const cbase=s=>{let n=cnorm(s);for(let i=0;i<2;i++)n=n.replace(CPRE,"");let w=n.split(" ");if(w.length>1&&(tsim(w[0],"AVENIDA")>=.7||tsim(w[0],"AVDA")>=.75))w.shift();return w.join(" ").replace(/\bO HIGGINS\b/,"OHIGGINS").replace(/\bMAC KENNA\b/,"MACKENNA")};
+function csim(q,c){
+ const ST=/^(DE|DEL|LA|LAS|LOS|EL|Y)$/,f=x=>{const w=x.split(" ").filter(Boolean),k=w.filter(t=>!ST.test(t));return k.length?k:w};const Q=f(q),C=f(c);if(!Q.length||!C.length)return 0;
+ const L=a=>a.reduce((s,x)=>s+x.length,0);
+ const cov=C.reduce((s,x)=>s+x.length*Math.max(...Q.map(y=>tsim(x,y))),0)/L(C);
+ const pre=Q.reduce((s,y)=>s+y.length*Math.max(...C.map(x=>tsim(x,y))),0)/L(Q);
+ return Math.max(.55*cov+.45*pre,1-lev(q,c)/Math.max(q.length,c.length));
+}
+function sugerirCalle(v,extra=[]){
+ const q=cbase(v);if(q.length<3)return[];
+ const seen=new Set(),res=[];
+ for(const c of [...extra,...CALLES]){const b=cbase(c);if(seen.has(b))continue;seen.add(b);if(b===q)return[];res.push({c,s:csim(q,b)})}
+ return res.filter(x=>x.s>=.68).sort((a,b)=>b.s-a.s).slice(0,2);
+}
+
+
+/* ---------- lector de voucher sin Claude ---------- */
+const VSKIP=/TRANSBANK|COMPROBANTE|VENTA|D[EÉ]BITO|CR[EÉ]DITO|PREPAGO|REDCOMPRA|ANULACI|COPIA|CLIENTE|COMERCIO|TERMINAL|TERM\b|FECHA|HORA|MONTO|TOTAL|CUOTA|OPERACI|AUTORIZ|GRACIAS|ACEPTAD|TARJETA|VISA|MASTER|PROPINA|VUELTO|BOLETA|\*{3}/i;
+const SOC=/\b(SPA|S\.?P\.?A\.?|LTDA\.?|LIMITADA|EIRL|E\.I\.R\.L\.?|S\.?A\.?)\s*$/i;
+function fmtRut(c){c=c.replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<8)return"";const b=c.slice(0,-1),dv=c.slice(-1);return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+dv}
+function cleanL(l){let w=l.split(" ");while(w.length>1&&/^[^A-Za-zÁÉÍÓÚÑ0-9]+\w?$|^[a-z]$|^[^A-Za-zÁÉÍÓÚÑ0-9]$/.test(w[w.length-1]))w.pop();while(w.length>1&&/^[^A-Za-zÁÉÍÓÚÑ0-9]+\w?$|^[a-z0-9]$/.test(w[0]))w.shift();return w.join(" ").replace(/[“”"!|_\/\\]+$/,"").trim()}
+function splitDir(s){const m=s.match(/^(.*?[A-Za-zÁÉÍÓÚÑáéíóúñ.'])\s+(?:N[°ºo]?\.?\s*)?(\d{1,5})\b(.*)$/);if(!m)return{calle:s.trim(),numero:"",local:""};const lo=m[3].match(/\b(LOCAL|LOC|OF(?:ICINA)?|DEPTO|DPTO|L)\.?\s*([A-Z0-9-]+)/i);return{calle:m[1].replace(/[,#]+$/,"").trim(),numero:m[2],local:lo?lo[2]:""}}
+function parseVoucher(text){
+ const out={nombre_fantasia:"",razon_social:"",rut:"",codigo_comercio:"",calle:"",numero:"",local:"",comuna:"",rubro:""};
+ const fixNum=s=>s.replace(/(?<=\d)[Oo](?=\d)|(?<=\d)[Oo]\b|\b[Oo](?=\d)/g,"0").replace(/(?<=\d)[lI|](?=\d)/g,"1");
+ const lines=String(text||"").split(/\r?\n/).map(l=>cleanL(fixNum(l.replace(/\s+/g," ").trim()))).filter(l=>l.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/g,"").length>=2);
+ const all=lines.join("\n");
+ const rm=all.match(/\b(\d{1,2}[.,]?\d{3}[.,]?\d{3}\s?-\s?[\dkK])\b/);if(rm)out.rut=fmtRut(rm[1]);
+ const joined=lines.map(l=>l.replace(/(\d)[\s.-]+(?=\d)/g,"$1")).join("\n");
+ const cm=joined.match(/597\d{9}/)||joined.match(/COMERCIO\D{0,6}(\d{8,12})/i);if(cm)out.codigo_comercio=cm[1]||cm[0];
+ /* formato Transbank: TARJETA DE ... / nombre / razón social / dirección (1-2 líneas) / comuna / RUT */
+ const ti=lines.findIndex((l,i)=>i<12&&/TARJETA|D[EÉ]BITO|CR[EÉ]DITO|PREPAGO/i.test(l));
+ const ri=lines.findIndex((l,i)=>i>ti&&(/\bRUT\b/i.test(l)||(rm&&l.includes(rm[1]))||/597\d{5}/.test(l.replace(/\D/g,""))));
+ if(ti>=0&&ri>ti+1){
+  const b=lines.slice(ti+1,ri).filter(l=>!VSKIP.test(l));
+  if(b.length){
+   out.nombre_fantasia=b[0];
+   let rest=b.slice(1);
+   if(rest.length>=3||(rest.length===2&&!/\d/.test(rest[0])&&/\d/.test(rest[1])))out.razon_social=rest.shift();
+   if(rest.length>=2&&!/\d/.test(rest[rest.length-1])&&rest[rest.length-1].split(" ").length<=4)out.comuna=rest.pop();
+   if(rest.length){const d=splitDir(rest.join(" "));out.calle=d.calle;out.numero=d.numero;out.local=d.local}
+   if(SOC.test(out.nombre_fantasia)&&!out.razon_social){out.razon_social=out.nombre_fantasia}
+   return out;
+  }
+ }
+ /* respaldo: heurística general */
+ const head=[];
+ for(const l of lines.slice(0,10)){
+  if(/\d{2}[\/-]\d{2}[\/-]\d{2,4}/.test(l)||/\$/.test(l))break;
+  if(VSKIP.test(l)||(rm&&l.includes(rm[1]))||/RUT/i.test(l))continue;
+  if(l.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,"").length<3)continue;
+  head.push(l)}
+ const ai=head.findIndex(l=>/[A-Za-zÁÉÍÓÚÑáéíóúñ.]{2,}.*?\s(N[°ºo]?\.?\s*)?\d{1,5}\b/.test(l)&&!/^\d/.test(l));
+ if(ai>=0){const d=splitDir(head[ai]);out.calle=d.calle;out.numero=d.numero;out.local=d.local;const nx=head[ai+1];if(nx&&!/\d/.test(nx)&&nx.split(" ").length<=4)out.comuna=nx}
+ const names=head.slice(0,ai>=0?ai:head.length).filter(l=>!/\d{3,}/.test(l));
+ for(const n of names){if(SOC.test(n)){if(!out.razon_social)out.razon_social=n}else if(!out.nombre_fantasia)out.nombre_fantasia=n}
+ if(!out.nombre_fantasia&&out.razon_social)out.nombre_fantasia=out.razon_social.replace(SOC,"").trim();
+ return out;
+}
+
+
+const largo=v=>{const[y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"})};
+const ROLES=[[/\bhij[oa]|herman|espos|mam[aá]|madre|pap[aá]|padre|famil|sobrin|\bt[ií][oa]\b|suegr|cu[ñn]ad|prim[oa]\b/i,"FAMILIAR"],[/representante|rep\.? legal|gerente/i,"REPRESENTANTE LEGAL"],[/due[ñn]|propietari/i,"DUEÑO"],[/emplead|vendedor|cajer|encargad|administrador|trabajador/i,"EMPLEADO"],[/amig/i,"AMIGO"]];
+const NOAME=new Set("hola buenas buenos ok gracias rut el la su mi contacto nombre es".split(" "));
+function fmtFono(d){if(d.length===11&&d.startsWith("56"))d=d.slice(2);if(d.length===8)d="9"+d;if(d.length!==9||!/^[29]/.test(d))return"";return"+56 "+d[0]+" "+d.slice(1,5)+" "+d.slice(5)}
+function parseContacto(txt){
+ const out={nombre:"",celular:"",mail:"",rol:""};
+ let lines=String(txt||"").replace(/\r/g,"").split("\n").map(l=>{
+  let s=l,ts=false;
+  s=s.replace(/^\s*\[[^\]]{4,30}\]\s*/,()=>{ts=true;return""});
+  s=s.replace(/^\s*\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4},?\s+\d{1,2}:\d{2}(?:\s*[ap]\.?\s?m\.?)?\s*-\s*/i,()=>{ts=true;return""});
+  if(ts)s=s.replace(/^[^:\n]{1,40}:\s+/,"");
+  return s});
+ let all=lines.join("\n");
+ const em=all.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/);if(em){out.mail=em[0].toLowerCase();all=all.replace(em[0]," ")}
+ all=all.replace(/https?:\/\/\S+/g," ").replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/g," ");
+ for(const c of all.match(/\+?\d[\d\s().-]{6,}\d/g)||[]){
+  if(/\d{1,2}\.\d{3}\.\d{3}-?[\dkK]?/.test(c))continue;
+  const f=fmtFono(c.replace(/\D/g,""));if(f){out.celular=f;all=all.replace(c," ");break}}
+ for(const[re,r]of ROLES)if(re.test(all)){out.rol=r;break}
+ for(let l of all.split("\n")){
+  l=l.replace(/\b(nombre|contacto|cel(ular)?|tel[eé]fono|tel|fono|whats?app|wsp|n[uú]mero|n[°º]|mail|e-?mail|correo)\b\.?\s*[:\-]?/gi," ")
+   .replace(/\(([^)]*)\)/g," ").replace(/[,;:|*_~]+/g," ");
+  for(const[re]of ROLES)l=l.replace(new RegExp("\\b(el|la|es|del|de)?\\s*("+re.source+")\\w*","gi")," ");
+  l=l.replace(/[+\d]+/g," ").replace(/\s+/g," ").trim().replace(/^[-–.\s]+|[-–.\s]+$/g,"");
+  if(!/[a-záéíóúñ]{2,}/i.test(l))continue;
+  const caps=(l.match(/[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+(?:de\s+la\s+|del\s+|de\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,3}/g)||[]).filter(c=>!NOAME.has(c.toLowerCase()));
+  const best=caps.sort((a,b)=>b.split(" ").length-a.split(" ").length)[0];
+  let nm=(best||l).split(" ");while(nm.length>1&&NOAME.has(nm[0].toLowerCase()))nm.shift();out.nombre=nm.join(" ").slice(0,60);break}
+ return out;
+}
+
+
+
+let CFG=ls.get("cfg",null)||CFG0;
+let fijos=ls.get("fijos",{});
+let email=ls.get("email","");
+let learned=ls.get("learned",{});
+let hist=ls.get("hist",[]);
+let S;let hasSample=false;
+function blank(){const v={};for(const k of FIJOS)v[k]=fijos[k]||DEF[k];v["RE IMPLEMENTADO"]=DEF["RE IMPLEMENTADO"];v["FECHA DE VISITA"]=fijos.fecha&&fijos.fecha.on===hoy()?fijos.fecha.v:hoy();return{v,rq:"",auto:[]}}
+S=ls.get("draft",null)||blank();
+if(!S.v["FECHA DE VISITA"])S.v["FECHA DE VISITA"]=hoy();
+
+/* ---------- rubro ---------- */
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("de y e para la el los las del en a por con tienda tiendas venta otros articulos servicios rubro".split(" "));
+const stem=w=>w.length>4&&w.endsWith("es")?w.slice(0,-2):(w.length>3&&w.endsWith("s")?w.slice(0,-1):w);
+const toks=s=>norm(s).split(" ").filter(w=>w&&!STOP.has(w)).map(stem);
+const ws=(q,t)=>q===t?1:(q.length>=4&&t.length>=4&&(t.startsWith(q)||q.startsWith(t))?.8:0);
+let IDX=[];
+function buildIdx(){IDX=(CFG.q["RUBRO TBK"]?.o||[]).map(r=>({r,n:toks(r),y:toks(SIN[r]||""),t:norm(SIN[r]||"")}))}
+function buscar(query){
+ const qn=norm(query);if(!qn)return[];
+ const opts=CFG.q["RUBRO TBK"]?.o||[];
+ if(learned[qn]&&opts.includes(learned[qn]))return[{r:learned[qn],s:99}];
+ const qt=toks(query);
+ return IDX.map(({r,n,y,t})=>{let s=0;for(const q of qt){let b=0;for(const x of n)b=Math.max(b,ws(q,x)*1.2);for(const x of y)b=Math.max(b,ws(q,x));s+=b}
+  if(qt.length>1&&t.includes(qn))s+=1.5;if(norm(r)===qn)s+=3;return{r,s:s/Math.max(1,qt.length)+(s>0&&COM.has(r)?.3:0)}})
+ .filter(x=>x.s>.3).sort((a,b)=>b.s-a.s).slice(0,3);
+}
+
+/* ---------- render ---------- */
+const reg={};
+function field(def){
+ const [k,kind,im,ph]=def;
+ if(kind==="qty"){
+  const box=el("div",{class:"f"},el("div",{class:"lb",text:"Material instalado (cantidad)"}));
+  const g=el("div",{class:"qty"});
+  for(const q of QTY){if(!CFG.q[q])continue;
+   const seg=el("div",{class:"seg",role:"group","aria-label":nice(q)});
+   for(const o of ["0","1","2","3"]){if(!CFG.q[q].o.includes(o))continue;seg.append(el("button",{type:"button",class:"chip","data-k":q,"data-o":o,"aria-pressed":S.v[q]===o?"true":"false",text:o,onclick:()=>{S.v[q]=S.v[q]===o?"":o;sync()}}))}
+   g.append(el("span",{text:nice(q),"data-q":q}),seg)}
+  box.append(g);return box}
+ if(kind==="gps"){
+  if(!navigator.geolocation)return null;
+  return el("div",{class:"f"},el("div",{class:"gps"},el("button",{type:"button",class:"btn",id:"gpsb",text:"Usar mi ubicación",onclick:usarGPS}),el("span",{class:"hint",style:"margin:0",text:"Llena calle y número según dónde estás."})),el("p",{class:"hint",id:"gpsst","aria-live":"polite"}));}
+ if(kind==="dir"){const b=el("div",{class:"f dir",id:"dirbox",hidden:true});return b}
+ if(kind==="paste"){
+  const box=el("div",{class:"f pc"},el("label",{for:"pc"},"Pegar contacto"));
+  const ta=el("textarea",{id:"pc",rows:"3",placeholder:"Pega aquí el mensaje, por ejemplo:\nJuan Pérez (dueño)\n+56 9 1234 5678"});
+  const st=el("p",{class:"hint",id:"pcst","aria-live":"polite",text:"Copia el nombre y el número desde WhatsApp y pégalos aquí: se reparten solos en los campos de abajo."});
+  let tm;ta.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>aplicarContacto(ta.value),250)});
+  box.append(ta,st);return box}
+ const q=CFG.q[k];if(!q)return null;
+ const lbl=nice(k);const id="f_"+q.e;
+ const box=el("div",{class:"f","data-f":k});
+ const req=q.r?el("span",{class:"req",text:" *"}):null;
+ if(kind==="date"){
+  box.append(el("label",{for:id},lbl,req));
+  const ch=el("div",{class:"chips",style:"margin-bottom:8px",role:"group","aria-label":"Fecha rápida"});
+  const b=new Date();
+  for(let i=0;i<7;i++){const d=new Date(b.getFullYear(),b.getMonth(),b.getDate()-i),v=ymd(d);
+   ch.append(el("button",{type:"button",class:"chip","data-d":v,"aria-pressed":"false",text:i===0?"Hoy":i===1?"Ayer":d.toLocaleDateString("es-CL",{weekday:"short",day:"numeric"}),onclick:()=>setFecha(v)}))}
+  const inp=el("input",{id,type:"date",max:hoy()});inp.value=S.v[k]||hoy();
+  inp.addEventListener("change",()=>{if(inp.value)setFecha(inp.value)});
+  box.append(ch,inp,el("p",{class:"hint warn",id:"fwarn",hidden:true}));
+  reg[k]=inp;return box}
+ if(kind==="txt"||kind==="area"){
+  box.append(el("label",{for:id},lbl,req));
+  const inp=kind==="area"?el("textarea",{id,rows:"3"}):el("input",{id,type:kind==="date"?"date":(im==="email"?"email":im==="tel"?"tel":"text"),inputmode:im&&im!=="email"?im:null,placeholder:ph||null,autocomplete:"off"});
+  if(UPK.has(k)){inp.classList.add("up");inp.setAttribute("autocapitalize","characters");inp.addEventListener("blur",()=>{const u=k==="RUT COMERCIO"?inp.value:up(inp.value);if(u!==inp.value)inp.value=u})}
+  inp.value=S.v[k]||"";
+  inp.addEventListener("input",()=>{S.v[k]=UPK.has(k)&&k!=="RUT COMERCIO"?up(inp.value):inp.value;S.auto=S.auto.filter(x=>x!==k);inp.classList.remove("auto");sync(true)});
+  if(k==="NOMBRE DE FANTASIA")inp.addEventListener("change",()=>{if(!S.v["RUBRO TBK"]&&inp.value){const r=buscar(inp.value);if(r.length){S.rq=inp.value;S.v["RUBRO TBK"]=r[0].r;renderRubro();sync()}}});
+  box.append(inp);
+  if(k==="CODIGO DE COMERCIO"){
+   const fc=()=>{const f=codFmt(inp.value);if(f!==inp.value){inp.value=f;S.v[k]=f;sync(true)}};
+   inp.addEventListener("input",()=>{if(inp.value.replace(/\D/g,"").length>=12)fc()});
+   inp.addEventListener("blur",fc);
+  }
+  if(k==="RUT COMERCIO"){
+   const fx=()=>{const f=rutFmt(inp.value);if(f!==inp.value){inp.value=f;S.v[k]=f;sync(true)}};
+   inp.addEventListener("input",()=>{if(inp.selectionStart===inp.value.length&&inp.value.replace(/[^0-9kK]/g,"").length>=8)fx()});
+   inp.addEventListener("blur",fx);
+  }
+  if(k==="RUT COMERCIO")box.append(el("p",{class:"hint warn",id:"rutw",hidden:true,text:"El dígito verificador no calza: revisa el RUT."}));
+  if(k==="NUMERACION DE CALLE")box.append(el("div",{class:"rnums",id:"rnums",hidden:true}),el("p",{class:"hint",id:"enruta",hidden:true,style:"color:var(--mintk);font-weight:700"}));
+  if(k==="NOMBRE DE CALLE"){box.append(el("div",{class:"cauto",id:"cauto",hidden:true}),el("div",{class:"csug",id:"csug",hidden:true}));inp.addEventListener("blur",()=>setTimeout(()=>{$("cauto").hidden=true;renderSugCalle()},120));inp.addEventListener("input",renderAuto);inp.addEventListener("focus",renderAuto)}
+  reg[k]=inp;return box}
+ if(kind==="one"||kind==="many"){
+  box.append(el("div",{class:"lb"},lbl,req));
+  const c=el("div",{class:"chips",role:"group","aria-label":lbl});
+  for(const o of q.o){
+   c.append(el("button",{type:"button",class:"chip","data-k":k,"data-o":o,"aria-pressed":"false",text:/^[A-Z0-9 ()\-.,/ÁÉÍÓÚÑº]+$/.test(o)&&o.length>3?nice(o):o,onclick:()=>{
+    if(kind==="one")S.v[k]=S.v[k]===o?"":o;
+    else{const a=new Set(S.v[k]||[]);a.has(o)?a.delete(o):a.add(o);S.v[k]=[...a]}
+    if(FIJOS.includes(k)){fijos[k]=S.v[k];ls.set("fijos",fijos)}
+    sync()}}))}
+  box.append(c);return box}
+ if(kind==="rubro"){
+  box.classList.add("rb");
+  box.append(el("label",{for:"rq"},"Rubro: ¿qué vende el local?",req));
+  const inp=el("input",{id:"rq",type:"text",placeholder:"herramientas, repuestos de auto, uñas…",autocomplete:"off"});
+  inp.value=S.rq||"";
+  inp.addEventListener("input",()=>{S.rq=inp.value;const r=buscar(inp.value);S.v["RUBRO TBK"]=r[0]?.r||"";renderRubro();sync(true)});
+  box.append(inp,el("div",{class:"sel",id:"rsel"}),el("div",{class:"alts",id:"ralts"}),
+   el("div",{class:"row",style:"margin-top:8px"},
+    el("button",{type:"button",class:"btn",id:"rai",hidden:!hasSample,text:"Preguntar a Claude",onclick:rubroIA}),
+    el("button",{type:"button",class:"btn",text:"Ver lista completa",onclick:()=>{$("rall").hidden=!$("rall").hidden}})),
+   (()=>{const s=el("select",{id:"rall",hidden:true,"aria-label":"Lista completa de rubros"},el("option",{value:"",text:"Elegir de la lista…"}));for(const o of q.o)s.append(el("option",{value:o,text:o}));s.addEventListener("change",()=>{if(s.value){S.v["RUBRO TBK"]=s.value;if(S.rq)learn(S.rq,s.value);renderRubro();sync()}});return s})());
+  return box}
+}
+function setFecha(v){S.v["FECHA DE VISITA"]=v;fijos.fecha={v,on:hoy()};ls.set("fijos",fijos);if(reg["FECHA DE VISITA"])reg["FECHA DE VISITA"].value=v;sync()}
+function rutFmt(v){const c=String(v||"").replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<2)return c;const b=c.slice(0,-1).replace(/^0+/,"");return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+c.slice(-1)}
+function codFmt(v){const d=String(v||"").replace(/\D/g,"");return d.length>=10&&d.startsWith("5970")?d.slice(4):d}
+function putField(k,v){v=String(v||"").trim();if(k==="CODIGO DE COMERCIO")v=codFmt(v);else if(k==="RUT COMERCIO")v=rutFmt(v);else if(UPK.has(k))v=up(v);if(!v||!CFG.q[k])return 0;S.v[k]=v;if(!S.auto.includes(k))S.auto.push(k);if(reg[k]){reg[k].value=v;reg[k].classList.add("auto")}return 1}
+function aplicarContacto(txt){
+ const st=$("pcst");if(!txt.trim()){st.textContent="Copia el nombre y el número desde WhatsApp y pégalos aquí: se reparten solos en los campos de abajo.";return}
+ const r=parseContacto(txt),got=[];
+ if(putField("NOMBRE DEL CONTACTO",r.nombre))got.push("nombre");
+ if(putField("CELULAR DEL CONTACTO",r.celular))got.push("celular");
+ if(putField("MAIL DEL CONTACTO",r.mail))got.push("correo");
+ const kc="CLASIFICACIÓN DEL CONTACTO ENTREGADO";
+ if(r.rol&&CFG.q[kc]?.o.includes(r.rol)){S.v[kc]=r.rol;got.push(nice(r.rol).toLowerCase())}
+ sync();
+ st.textContent=got.length?"Listo: "+got.join(", ")+" (en verde abajo). Revísalos.":"No encontré un nombre ni un número en lo que pegaste.";
+}
+function renderDir(){
+ const b=$("dirbox");if(!b)return;b.textContent="";const d=S.vdir;
+ if(!d||!(d.calle||d.numero)){b.hidden=true;return}
+ b.hidden=false;
+ const sg=d.calle?sugCalle(d.calle):[];const best=sg[0]&&sg[0].s>=.7?sg[0].c:"";
+ const txt=[[best||d.calle,d.numero].filter(Boolean).join(" "),d.local?"local "+d.local:"",d.comuna].filter(Boolean).join(", ");
+ b.append(el("div",{class:"lb",text:"Dirección impresa en el voucher"}),el("p",{class:"va",text:txt}));
+ if(best)b.append(el("p",{class:"hint",style:"margin:-6px 0 10px",text:"Se leyó \""+d.calle+"\" y la corregí a la calle más parecida. Si no es, cámbiala abajo."}));
+ if(S.dirOk==null){
+  b.append(el("p",{class:"hint",style:"margin:0 0 10px",text:"¿Es la dirección de este local? A veces la máquina trae la de la casa matriz."}),
+   el("div",{class:"row"},el("button",{type:"button",class:"btn pri",text:"Sí, es esta",onclick:()=>usarDir(true)}),el("button",{type:"button",class:"btn",text:"No, es otra",onclick:()=>usarDir(false)})));
+ }else if(S.dirOk){
+  b.append(el("p",{class:"hint",text:"Usando esta dirección en el formulario."}),el("button",{type:"button",class:"btn",style:"margin-top:8px",text:"Cambiar: no es esta",onclick:()=>usarDir(false)}));
+ }else{
+  b.append(el("p",{class:"hint",text:"No se usa. Escribe abajo la dirección real del local (la de su numeración) o usa tu ubicación, y toma la foto de la patente."}),
+   el("div",{class:"row",style:"margin-top:8px"},navigator.geolocation?el("button",{type:"button",class:"btn pri",text:"Usar mi ubicación",onclick:usarGPS}):null,el("button",{type:"button",class:"btn",text:"Mejor usar la del voucher",onclick:()=>usarDir(true)})));
+ }
+}
+function usarDir(ok){
+ const d=S.vdir||{};S.dirOk=ok;
+ const K=[["NOMBRE DE CALLE","calle"],["NUMERACION DE CALLE","numero"],["Nº LOCAL","local"]];
+ if(ok){for(const[k,p]of K)if(d[p])putField(k,d[p]);
+  const sg=d.calle?sugCalle(d.calle):[];if(sg[0]&&sg[0].s>=.7)putField("NOMBRE DE CALLE",sg[0].c);
+  const com=norm(d.comuna);if(com&&CFG.q["COMUNA"])S.v["COMUNA"]=/^santiago( centro)?$/.test(com)?"SANTIAGO CENTRO":"OTRA";}
+ else{const sg0=d.calle?sugCalle(d.calle):[];if(sg0[0]&&S.v["NOMBRE DE CALLE"]===up(sg0[0].c)&&sg0[0].s>=.7){S.v["NOMBRE DE CALLE"]="";if(reg["NOMBRE DE CALLE"])reg["NOMBRE DE CALLE"].value=""}
+  for(const[k,p]of K)if(S.v[k]&&S.v[k]===up(d[p])){S.v[k]="";if(reg[k]){reg[k].value="";reg[k].classList.remove("auto")}S.auto=S.auto.filter(x=>x!==k)}
+  setTimeout(()=>reg["NOMBRE DE CALLE"]?.focus(),50);}
+ renderDir();sync();
+}
+async function usarGPS(){
+ const st=$("gpsst"),say=m=>{if(st)st.textContent=m};
+ say("Buscando tu ubicación…");$("gpsb")?.scrollIntoView({behavior:"smooth",block:"center"});
+ let pos;
+ try{pos=await new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:true,timeout:15000,maximumAge:30000}))}
+ catch(e){say(e&&e.code===1?"No hay permiso de ubicación. Actívalo para este sitio en el navegador, o escribe la dirección.":"No pude obtener la ubicación (aquí puede estar bloqueada; en la versión de tu sitio sí funciona). Escribe la dirección.");return}
+ const{latitude:la,longitude:lo,accuracy:ac}=pos.coords;
+ say("Buscando la dirección…");
+ try{
+  const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=es&lat="+la+"&lon="+lo);
+  const a=(await r.json()).address||{};
+  if(!a.road){say("No encontré la calle para este punto. Escríbela a mano.");return}
+  putField("NOMBRE DE CALLE",a.road);
+  if(a.house_number)putField("NUMERACION DE CALLE",String(a.house_number).split(/[;,]/)[0]);
+  else{S.v["NUMERACION DE CALLE"]="";if(reg["NUMERACION DE CALLE"]){reg["NUMERACION DE CALLE"].value="";setTimeout(()=>reg["NUMERACION DE CALLE"].focus(),50)}}
+  const com=norm(a.city||a.town||a.municipality||a.village||"");
+  if(com&&CFG.q["COMUNA"])S.v["COMUNA"]=/^santiago( centro)?$/.test(com)?"SANTIAGO CENTRO":"OTRA";
+  if(S.vdir&&S.dirOk==null)S.dirOk=false;
+  renderDir();sync();
+  say((a.house_number?"Listo":"Listo, pero sin número: escríbelo mirando la patente")+". Precisión ±"+Math.round(ac)+" m: revisa el número con la patente del local.");
+ }catch(e){say("Sin conexión para buscar la dirección. Escríbela a mano.")}
+}
+const VST="Saca la foto recta y con luz: se llenan RUT, código, nombre, rubro y dirección.";
+let pend=ls.get("pend",[]);
+let callesAp=ls.get("calles",[]);
+function sugCalle(v){return sugerirCalle(v,callesAp)}
+function aprenderCalle(v){v=up(String(v||"").trim());if(v.length<3)return;const b=cbase(v);if(CALLES.some(c=>cbase(c)===b)||callesAp.some(c=>cbase(c)===b))return;callesAp.unshift(v);callesAp=callesAp.slice(0,300);ls.set("calles",callesAp)}
+const STW=/^(DE|DEL|LA|LAS|LOS|EL|Y)$/;
+function callesRuta(){const out=[];for(const r of [...(typeof rutas!=="undefined"?rutas:[])].sort((a,b)=>(b.id===rAct)-(a.id===rAct)))for(const it of r.items)out.push(it.calle);return out}
+function autoCalle(q){
+ const qb=cbase(q);if(qb.length<2)return[];
+ const qt=qb.split(" ").filter(x=>x&&!STW.test(x));if(!qt.length)return[];
+ const seen=new Set(),res=[];
+ const add=(c,src)=>{const b=cbase(c);if(!b||seen.has(b))return;seen.add(b);if(b===qb)return;
+  const ct=b.split(" ");let s=-1;
+  if(qt.every(x=>ct.some(y=>y.startsWith(x))))s=3+(ct[0].startsWith(qt[0])?1:0)-ct.length*.01;
+  else{const f=csim(qb,b);if(f>=.72)s=f}
+  if(s>0)res.push({c,src,s:s-src*.3})};
+ for(const c of callesRuta())add(c,0);for(const c of callesAp)add(c,1);for(const c of CALLES)add(c,2);
+ return res.sort((a,b)=>b.s-a.s).slice(0,5);
+}
+function renderAuto(){
+ const box=$("cauto"),inp=reg["NOMBRE DE CALLE"];if(!box||!inp)return;
+ const r=autoCalle(inp.value);box.textContent="";box.hidden=!r.length||document.activeElement!==inp;
+ for(const x of r)box.append(el("button",{type:"button",class:"chip",onpointerdown:e=>e.preventDefault(),onclick:()=>{putField("NOMBRE DE CALLE",x.c);box.hidden=true;S.csugNo=up(x.c);sync();setTimeout(()=>reg["NUMERACION DE CALLE"]?.focus(),30)}},el("span",{text:x.c}),x.src===0?el("small",{text:"de tu ruta"}):x.src===1?el("small",{text:"usada antes"}):null));
+}
+function renderSugCalle(){
+ const box=$("csug");if(!box)return;const inp=reg["NOMBRE DE CALLE"];
+ const v=S.v["NOMBRE DE CALLE"]||"";
+ if(!v||S.csugNo===v||document.activeElement===inp){box.hidden=true;return}
+ const sg=sugCalle(v).slice(0,3);if(!sg.length){box.hidden=true;return}
+ box.textContent="";box.hidden=false;
+ const ch=el("div",{class:"chips"});
+ for(const x of sg)ch.append(el("button",{type:"button",class:"chip",text:x.c,onclick:()=>{putField("NOMBRE DE CALLE",x.c);box.hidden=true;sync()}}));
+ ch.append(el("button",{type:"button",class:"chip",text:"No, está bien así",onclick:()=>{S.csugNo=v;aprenderCalle(v);box.hidden=true;sync()}}));
+ box.append(el("p",{text:"¿Te refieres a esta calle?"}),ch);
+}
+function toast(m){const x=$("toast");x.textContent=m;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,4000)}
+function nombreDe(s){return s.v["NOMBRE DE FANTASIA"]||s.v["RAZÓN SOCIAL"]||"Sin nombre"}
+function renderPend(){
+ const d=$("dpend"),ul=$("plist");ul.textContent="";
+ d.hidden=!pend.length;$("psum").textContent=pend.length+(pend.length===1?" visita pendiente":" visitas pendientes");
+ const c=$("pchip");c.hidden=!pend.length;c.textContent=pend.length+(pend.length===1?" pendiente":" pendientes");
+ for(const p of pend){
+  let armedDel=0;
+  const del=el("button",{type:"button",class:"btn",text:"Borrar",onclick:()=>{if(!armedDel){armedDel=1;del.textContent="¿Seguro?";setTimeout(()=>{armedDel=0;del.textContent="Borrar"},3000);return}pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);renderPend()}});
+  ul.append(el("li",{class:"pi"},
+   el("div",{text:nombreDe(p.S)+" · visita del "+largo(p.S.v["FECHA DE VISITA"]||hoy())}),
+   el("div",{class:"acts"},
+    el("a",{class:"btn pri",href:link(p.S),target:"_blank",rel:"noopener",text:"Abrir formulario",onclick:()=>{pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);addHist(nombreDe(p.S),link(p.S));renderPend()}}),
+    el("button",{type:"button",class:"btn",text:"Editar",onclick:()=>{pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);S=p.S;render();renderPend();scrollTo({top:0});toast("Editando "+nombreDe(S))}}),
+    del)));
+ }
+}
+function guardarPendiente(msg){
+ aprenderCalle(S.v["NOMBRE DE CALLE"]);marcarDesdeVisita();
+ pend.unshift({id:Date.now(),S:JSON.parse(JSON.stringify(S))});ls.set("pend",pend);
+ S=blank();$("vph").textContent="Sin foto";$("vst").textContent=VST;render();renderPend();scrollTo({top:0});
+ toast(msg||"Guardada como pendiente. Ya puedes registrar el siguiente local.");
+}
+function aplicarVoucher(r){
+ let n=0;
+ n+=putField("NOMBRE DE FANTASIA",r.nombre_fantasia);n+=putField("RAZÓN SOCIAL",r.razon_social);n+=putField("RUT COMERCIO",r.rut);
+ n+=putField("CODIGO DE COMERCIO",String(r.codigo_comercio||"").replace(/\D/g,""));
+ const rubros=CFG.q["RUBRO TBK"]?.o||[];
+ if(rubros.includes(r.rubro)){S.v["RUBRO TBK"]=r.rubro;S.rq=S.rq||r.nombre_fantasia||"";n++}
+ else if(r.nombre_fantasia&&!S.v["RUBRO TBK"]){const m=buscar(r.nombre_fantasia);if(m.length){S.v["RUBRO TBK"]=m[0].r;S.rq=r.nombre_fantasia;n++}}
+ if($("rq"))$("rq").value=S.rq||"";
+ const d={calle:String(r.calle||"").trim(),numero:String(r.numero||"").trim(),local:String(r.local||"").trim(),comuna:String(r.comuna||"").trim()};
+ if((d.calle||d.numero)&&!S.fromRuta){S.vdir=d;S.dirOk=null;n++}
+ renderRubro();renderDir();sync();
+ return n;
+}
+let tessP=null,tessW=null;
+function cargarTesseract(onp){
+ if(!tessP)tessP=new Promise((ok,ko)=>{if(window.Tesseract)return ok();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";s.onload=ok;s.onerror=()=>{tessP=null;ko(new Error("load"))};document.head.append(s)})
+  .then(()=>Tesseract.createWorker("spa",1,{logger:m=>onp&&onp(m)})).then(w=>tessW=w).catch(e=>{tessP=null;throw e});
+ return tessP;
+}
+async function ocrVoucher(file,onp){
+ await cargarTesseract(onp);
+ const bmp=await createImageBitmap(file);const sc=Math.min(3,2600/Math.max(bmp.width,bmp.height));
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ const x=c.getContext("2d",{willReadFrequently:true});x.filter="grayscale(1) contrast(1.6)";x.drawImage(bmp,0,0,c.width,c.height);
+ const {data}=await tessW.recognize(c);
+ return parseVoucher(data.text);
+}
+function learn(query,r){const qn=norm(query);if(!qn)return;learned[qn]=r;ls.set("learned",learned)}
+function renderRubro(){
+ const sel=$("rsel"),alts=$("ralts");if(!sel)return;
+ const cur=S.v["RUBRO TBK"];
+ sel.className="sel"+(cur?"":" none");sel.textContent=cur?"✓ "+cur:"Sin rubro elegido";
+ alts.textContent="";
+ const r=buscar(S.rq||"").filter(x=>x.r!==cur);
+ if(r.length)alts.append(el("p",{class:"hint",text:"¿No es? Toca otra:"}));
+ for(const x of r)alts.append(el("button",{type:"button",class:"chip",text:x.r,onclick:()=>{S.v["RUBRO TBK"]=x.r;learn(S.rq,x.r);renderRubro();sync()}}));
+}
+function render(){
+ SECS.forEach((sec,i)=>{const s=$("s"+i);while(s.children.length>1)s.lastChild.remove();for(const d of sec){const f=field(d);if(f)s.append(f)}});
+ for(const k of S.auto||[])reg[k]?.classList.add("auto");
+ renderRubro();renderDir();
+ $("email").value=email;
+ $("fname").textContent="Formulario: "+(CFG.title||"—");
+ $("fcur").textContent="Usando: "+(CFG.title||"—")+(CFG===CFG0?" (original)":" (cargado por ti)");
+ sync(true);
+}
+
+/* ---------- link ---------- */
+function link(s=S){
+ const p=new URLSearchParams();p.append("usp","pp_url");
+ if(email)p.append("emailAddress",email);
+ for(const[k,q]of Object.entries(CFG.q)){
+  const v=s.v[k];if(v==null||v==="")continue;
+  if(k==="MOTIVO DE NO IMPLEMENTACION"&&s.v["IMPLEMENTACION DE POP"]!=="NO")continue;
+  if(Array.isArray(v))v.forEach(x=>p.append("entry."+q.e,x));else p.append("entry."+q.e,k==="CODIGO DE COMERCIO"?codFmt(v):k==="RUT COMERCIO"?rutFmt(v):UPK.has(k)?up(v).trim():String(v).trim());
+ }
+ return"https://docs.google.com/forms/d/"+CFG.path+"/viewform?"+p.toString();
+}
+function rutOk(r){const c=String(r).replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<2)return true;const b=c.slice(0,-1),dv=c.slice(-1);let s=0,m=2;for(let i=b.length-1;i>=0;i--){s+=+b[i]*m;m=m===7?2:m+1}const r11=11-s%11;return dv===(r11===11?"0":r11===10?"K":String(r11))}
+const vacio=k=>Array.isArray(S.v[k])?!S.v[k].length:!S.v[k];
+function faltan(){
+ const out=[];if(S.vdir&&S.dirOk==null)out.push("__DIR");
+ const soft=S.v["IMPLEMENTACION DE POP"]==="NO"?["MOTIVO DE NO IMPLEMENTACION"]:[...QTY,"CAPACITACIÓN","COMPETENCIA","GESTION POST VENTA","CLASIFICACIÓN QUIEN RECIBE AL TRADER","CLASIFICACIÓN DEL CONTACTO ENTREGADO","NOMBRE DEL CONTACTO","CELULAR DEL CONTACTO"];
+ for(const[k,q]of Object.entries(CFG.q))if((q.r||soft.includes(k))&&vacio(k))out.push(k);
+ return out;
+}
+let armedOpen=0,openT;
+function irAFalta(){const k=faltan()[0];if(!k)return;const n=k==="__DIR"?$("dirbox"):(document.querySelector('[data-f="'+CSS.escape(k)+'"]')||document.querySelector('[data-q="'+CSS.escape(k)+'"]'));n?.scrollIntoView({behavior:"smooth",block:"center"})}
+function sync(soft){
+ document.querySelectorAll(".chip[data-k]").forEach(b=>{const v=S.v[b.dataset.k];b.setAttribute("aria-pressed",(Array.isArray(v)?v.includes(b.dataset.o):v===b.dataset.o)?"true":"false")});
+ const mo=document.querySelector('[data-f="MOTIVO DE NO IMPLEMENTACION"]');if(mo)mo.hidden=S.v["IMPLEMENTACION DE POP"]!=="NO";
+ const fv=S.v["FECHA DE VISITA"]||hoy();
+ document.querySelectorAll(".chip[data-d]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===fv?"true":"false"));
+ const fw=$("fwarn");if(fw){fw.hidden=fv===hoy();fw.textContent="Registrando visitas del "+largo(fv)+". Esta fecha se mantiene en las próximas visitas; toca Hoy para volver."}
+ renderSugCalle();renderEnRuta();
+ const rw=$("rutw");if(rw)rw.hidden=rutOk(S.v["RUT COMERCIO"]||"");
+ const fk=faltan();
+ const miss=fk.map(k=>k==="__DIR"?"Confirmar dirección":QTY.includes(k)?"Cantidad "+nice(k).toLowerCase():nice(k));
+ const mq=QTY.filter(q=>fk.includes(q));
+ if(mq.length>1){const i=miss.findIndex(x=>x.startsWith("Cantidad "));miss.splice(i,mq.length,"Cantidades de material ("+mq.length+")")}
+ if(!armedOpen){$("miss").textContent=miss.length?"Faltan: "+miss.join(", "):"Todo listo. Solo faltan las 4 fotos en el formulario.";$("miss").className=miss.length?"warn":""}
+ document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("falta",!!S.tried&&fk.includes(b.dataset.f)));
+ document.querySelectorAll("[data-q]").forEach(b=>b.classList.toggle("falta",!!S.tried&&fk.includes(b.dataset.q)));
+ const db=$("dirbox");if(db)db.classList.toggle("falta",!!S.tried&&fk.includes("__DIR"));
+ $("open").href=link();
+ ls.set("draft",S);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+
+/* ---------- voucher con Claude ---------- */
+async function shrink(file){
+ const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+}
+let sampleP=null;const getSample=()=>sampleP||(sampleP=window.claude?.use?window.claude.use("sample").catch(()=>null):Promise.resolve(null));
+async function leerVoucher(file){
+ const st=$("vst");
+ const url=URL.createObjectURL(file);$("vph").textContent="";$("vph").append(el("img",{src:url,alt:"Foto del voucher"}));
+ st.textContent="Leyendo el voucher…";
+ let r=null;
+ try{
+  const sample=await getSample();
+  const lim=sample?await sample.limits?.().catch(()=>null):null;
+  if(sample&&(!lim||lim.images)){
+   const blob=await shrink(file);
+   const rubros=CFG.q["RUBRO TBK"]?.o||[];
+   const prompt="Lee la foto de un voucher (comprobante impreso) de una máquina Transbank de un comercio en Chile y extrae los datos del COMERCIO. Responde SOLO un objeto JSON con estas claves, cada una texto (\"\" si no aparece o no se lee con seguridad; no inventes):\n"+
+   "nombre_fantasia: nombre del local impreso arriba\nrazon_social: razón social si aparece (ej. termina en SpA, Ltda, EIRL), si no \"\"\nrut: RUT del comercio con puntos y guion (ej. 76.123.456-7)\ncodigo_comercio: número de comercio (suele tener 12 dígitos y empezar con 597), solo dígitos\ncalle: nombre de la calle de la dirección impresa, sin número\nnumero: número de la dirección\nlocal: número de local u oficina si aparece\ncomuna: comuna o ciudad de la dirección\nrubro: el rubro más probable según el nombre del local, copiado EXACTAMENTE de esta lista, o \"\" si no se puede inferir:\n"+rubros.join(" | ");
+   r=await sample.json(prompt,{images:[blob],modelTier:"default"}).catch(e=>{if(e&&e.code==="rate_limited")st.textContent="Claude está ocupado; leyendo con el lector del teléfono…";return null});
+  }
+  if(!r){
+   st.textContent="Leyendo con el lector del teléfono…";
+   r=await ocrVoucher(file,m=>{if(m.status==="loading language traineddata")st.textContent="Preparando el lector (solo la primera vez)… "+Math.round((m.progress||0)*100)+"%";else if(m.status==="recognizing text")st.textContent="Leyendo el voucher… "+Math.round((m.progress||0)*100)+"%"});
+  }
+  const n=aplicarVoucher(r);
+  st.textContent=n?"Listo: completé "+n+" datos (en verde). Revísalos y confirma la dirección más abajo.":"No pude leer datos claros. Prueba otra foto: recta, cerca y con buena luz.";
+  if(S.vdir&&S.dirOk==null)setTimeout(()=>$("dirbox")?.scrollIntoView({behavior:"smooth",block:"center"}),400);
+ }catch(e){
+  st.textContent="No pude leer el voucher (¿sin conexión?). Llena los datos a mano o prueba otra foto.";
+ }
+}
+async function rubroIA(){
+ const b=$("rai");const sample=await getSample();if(!sample)return;
+ const rubros=CFG.q["RUBRO TBK"]?.o||[];
+ const desc=[S.rq,S.v["NOMBRE DE FANTASIA"],S.v["RAZÓN SOCIAL"]].filter(Boolean).join(" / ");
+ if(!desc){$("rq").focus();return}
+ b.textContent="Pensando…";b.disabled=true;
+ try{
+  const r=await sample.json("Un comercio en Chile se describe así: \""+desc+"\". Elige el rubro que mejor le corresponde, copiado EXACTAMENTE de esta lista. Responde solo JSON {\"rubro\":\"...\"}.\n"+rubros.join(" | "),{modelTier:"default"});
+  if(rubros.includes(r.rubro)){S.v["RUBRO TBK"]=r.rubro;if(S.rq)learn(S.rq,r.rubro);renderRubro();sync()}
+ }catch(e){}
+ b.textContent="Preguntar a Claude";b.disabled=false;
+}
+
+/* ---------- importar formulario nuevo ---------- */
+function qp(s){return s.replace(/=\r?\n/g,"").replace(/=([0-9A-F]{2})/g,(m,h)=>"%"+h).replace(/%(?![0-9A-F]{2})/g,"%25")}
+function parseForm(txt){
+ if(/=3D/.test(txt)&&/FB_PUBLIC_LOAD_DATA_/.test(txt)){try{txt=decodeURIComponent(qp(txt))}catch(e){const bytes=qp(txt);txt=bytes}}
+ const i=txt.indexOf("FB_PUBLIC_LOAD_DATA_");if(i<0)throw new Error("No encontré los datos del formulario en ese archivo.");
+ const st=txt.indexOf("[",i),en=txt.indexOf(";<\/script>",st);
+ const d=JSON.parse(txt.slice(st,en).replace(/;\s*$/,""));
+ const q={};
+ for(const it of d[1][1]){if(it[3]===8||it[3]===13||!it[4])continue;const a=it[4][0];q[it[1]]={e:a[0],r:a[2],o:a[1]?a[1].map(o=>o[0]):null}}
+ return{path:d[14],title:d[3]||"",q};
+}
+$("ffile").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;const m=$("fmsg");
+ try{
+  const c=parseForm(await f.text());
+  const known=SECS.flat().map(x=>x[0]).concat(QTY).filter(k=>!k.startsWith("__"));
+  const hit=known.filter(k=>c.q[k]).length,lost=known.filter(k=>!c.q[k]);
+  CFG=c;ls.set("cfg",c);buildIdx();render();
+  m.textContent="Cargado: "+c.title+". Reconocí "+hit+" de "+known.length+" preguntas"+(lost.length?". No encontré: "+lost.map(nice).join(", "):"")+".";
+ }catch(err){m.textContent=err.message||"No pude leer ese archivo."}
+ e.target.value="";
+});
+$("freset").addEventListener("click",()=>{CFG=CFG0;try{localStorage.removeItem("pop.cfg")}catch(e){}buildIdx();render();$("fmsg").textContent="Volviste al formulario original."});
+
+/* ---------- ruta ---------- */
+function parseRuta(text){
+ const rows=[];
+ const L=String(text||"").split(/\r?\n/).map(l=>l.replace(/[|\[\]{}!—_“”"]+/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+ for(const l of L){
+  if(/^DIRECCI/i.test(l))continue;
+  let m=l.match(/^((.+?)\s*,\s*([A-Za-zÁÉÍÓÚÑáéíóúñ .]+?)\s*,\s*Regi[oó]n[^,]*?Santiago)\s*(.*)$/i);
+  let dir,comuna,resto="",full="";
+  if(m){full=m[1];dir=m[2];comuna=m[3];resto=m[4]}
+  else{m=l.match(/^([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ.' ]{2,}?\s\d{1,5}\b[^,]*)/i);if(!m)continue;dir=m[1];comuna=""}
+  let c1="",n1="",c2="",n2="";
+  const r=resto.match(/^([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ.' ]*?)\s+(\d{1,5})\b/i);
+  let tail="";
+  if(r){c1=r[1].trim();n1=r[2];tail=resto.slice(r[0].length).trim()}
+  const d=dir.match(/^(.*?[A-Za-zÁÉÍÓÚÑ.'])\s+(\d{1,5})\b\s*(.*)$/);
+  if(d){c2=d[1].trim();n2=d[2]}
+  const calle=(c1&&/[A-ZÁÉÍÓÚÑ]{3,}/i.test(c1)?c1:"")||c2||c1,num=n1||n2;
+  if(!calle)continue;
+  let det=d?d[3].trim():"";
+  if(/^(S\/?N|SN|SIN NUMERO)$/i.test(det))det="";
+  if(!comuna){const c=(resto||"").match(/\d+\s+([A-Za-zÁÉÍÓÚÑáéíóúñ ]+?)\s+Metropolitana/i);comuna=c?c[1]:""}
+  const tw=tail.split(" ").filter(w=>/^[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}$/.test(w));
+  const prov=tw.length>=3?tw[tw.length-1]:"",region=tw.length>=3?tw[tw.length-2]:"";
+  rows.push({full:full||dir,prov,region,c1:c1.toUpperCase(),c2:c2.toUpperCase(),calle:calle.toUpperCase(),num,det:det.toUpperCase(),comuna:(comuna||"").toUpperCase(),dir:dir.toUpperCase()});
+ }
+ /* calle dominante: corrige variantes y descarta basura */
+ const sq=x=>x.replace(/[^A-ZÑ]/g,"");
+ const lv=(a,b)=>{const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+ const sim=(a,b)=>{a=sq(a);b=sq(b);if(!a||!b)return 0;if(a.startsWith(b)||b.startsWith(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length)>=.5?.9:.5;return 1-lv(a,b)/Math.max(a.length,b.length)};
+ const freq={};for(const r of rows)for(const c of new Set([r.c1,r.c2].filter(Boolean)))freq[c]=(freq[c]||0)+1;
+ const tops=Object.keys(freq).filter(k=>freq[k]>=2).sort((a,b)=>freq[b]-freq[a]);
+ const out=[];
+ for(const r of rows){
+  const best=tops.find(t=>Math.max(sim(r.c1,t),sim(r.c2,t))>=.7);
+  if(best)r.calle=best;
+  else if(!r.comuna||r.calle.length<4)continue;
+  delete r.c1;delete r.c2;out.push(r);
+ }
+ return out;
+}
+
+
+const MCORTO={"CERRADO AL MOMENTO DE LA VISITA":"Cerrado ahora","DIRECCIÓN NO CORRESPONDE":"Dirección no corresponde","LOCAL NO EXISTE, SE VENDIÓ, SE ARRIENDA, CERRADO PERMANENTE":"No existe / cerrado permanente","RECINTO PRIVADO, REQUIERE PERMISO PREVIO":"Recinto privado","DESAFILIADO Y NO TIENE TBK":"No tiene TBK","NO SE ENCUENTRA EL DUEÑO, NO AUTORIZADO":"No está el dueño","NO QUIERE POP":"No quiere POP"};
+const motivos=()=>CFG.q["MOTIVO DE NO IMPLEMENTACION"]?.o||Object.keys(MCORTO);
+const corto=m=>MCORTO[m]||nice(m);
+let rutas=ls.get("rutas",[]),rAct=ls.get("rutaAct",null),rFiltro="P",rBusca="",rAbierto=-1,rCalle="";
+const callesDe=r=>{const m=new Map();for(const it of r.items){const c=m.get(it.calle)||{t:0,p:0};c.t++;if(!it.e)c.p++;m.set(it.calle,c)}return[...m]};
+function abrirRuta(id){rAct=id;rFiltro="P";rBusca="";rCalle="";rAbierto=-1;rSave();renderRuta()}
+const rGet=()=>rutas.find(r=>r.id===rAct);
+const rSave=()=>{ls.set("rutas",rutas);ls.set("rutaAct",rAct)};
+const hhmm=t=>new Date(t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"});
+function cargarScript(src,glob){return new Promise((ok,ko)=>{if(window[glob])return ok(window[glob]);const s=document.createElement("script");s.src=src;s.onload=()=>ok(window[glob]);s.onerror=()=>ko(new Error("load"));document.head.append(s)})}
+async function textoPDF(buf){
+ const lib=await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib");
+ lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const pdf=await lib.getDocument({data:buf}).promise;const out=[];
+ for(let p=1;p<=pdf.numPages;p++){
+  const tc=await(await pdf.getPage(p)).getTextContent();const rows=new Map();
+  for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]/3);if(!rows.has(y))rows.set(y,[]);rows.get(y).push([it.transform[4],it.str])}
+  for(const y of [...rows.keys()].sort((a,b)=>b-a))out.push(rows.get(y).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(" "));
+ }
+ return out.join("\n");
+}
+async function textoXLS(buf){
+ const X=await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX");
+ const wb=X.read(buf,{type:"array"});
+ return wb.SheetNames.map(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""}).map(r=>r.join(" ")).join("\n")).join("\n");
+}
+async function filasFoto(file,st){
+ const sample=await getSample();const lim=sample?await sample.limits?.().catch(()=>null):null;
+ if(sample&&(!lim||lim.images)){
+  try{const r=await sample.json("Esta es una foto de una hoja de ruta impresa (tabla con columnas DIRECCIÓN, CALLE, NUMERO, NO TIENE TBK, COMUNA, REGIÓN, PROVEEDOR). Transcribe TODAS las filas en orden. Responde solo JSON: {\"filas\":[{\"direccion\":\"texto completo de la columna DIRECCIÓN hasta la primera coma\",\"calle\":\"columna CALLE\",\"numero\":\"columna NUMERO\",\"comuna\":\"columna COMUNA\"}]}",{images:[await shrink(file)],modelTier:"default"});
+   if(r&&Array.isArray(r.filas)&&r.filas.length)return parseRuta(r.filas.map(f=>`${f.direccion}, ${f.comuna||"Santiago"}, Región Metropolitana de Santiago ${f.calle} ${f.numero} ${f.comuna||"Santiago"} Metropolitana`).join("\n"));
+  }catch(e){}
+ }
+ await cargarTesseract(m=>{if(m.status==="loading language traineddata")st.textContent="Preparando el lector (solo la primera vez)… "+Math.round((m.progress||0)*100)+"%";else if(m.status==="recognizing text")st.textContent="Leyendo la hoja… "+Math.round((m.progress||0)*100)+"%"});
+ const bmp=await createImageBitmap(file);const sc=Math.min(3,2600/Math.max(bmp.width,bmp.height));
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ const x=c.getContext("2d",{willReadFrequently:true});x.filter="grayscale(1) contrast(1.6)";x.drawImage(bmp,0,0,c.width,c.height);
+ await tessW.setParameters({tessedit_pageseg_mode:"6"});
+ try{const{data}=await tessW.recognize(c);return parseRuta(data.text)}finally{await tessW.setParameters({tessedit_pageseg_mode:"3"})}
+}
+async function cargarRuta(file,foto){
+ const st=$("rst");st.textContent=foto?"Leyendo la foto de la hoja…":"Leyendo el archivo…";
+ try{
+  let filas;
+  if(foto)filas=await filasFoto(file,st);
+  else{const buf=await file.arrayBuffer();const txt=/\.pdf$/i.test(file.name)||file.type==="application/pdf"?await textoPDF(buf):/\.(xlsx|xls)$/i.test(file.name)?await textoXLS(buf):new TextDecoder().decode(buf).replace(/[;,\t](?=\S)/g,m=>m===","?", ":" ");filas=parseRuta(txt)}
+  if(!filas.length){st.textContent="No encontré direcciones en ese archivo. Prueba con el PDF o una foto más nítida y derecha.";return}
+  let nombre=foto?"Ruta "+largo(hoy()):file.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ");
+  const firma=filas.map(f=>f.calle+" "+f.num+" "+f.det).join("|");
+  const dup=rutas.find(x=>x.items.filter(i=>!i.nuevo).map(f=>f.calle+" "+f.num+" "+f.det).join("|")===firma);
+  if(dup){abrirRuta(dup.id);st.textContent="";toast("Esa ruta ya estaba cargada: la abrí con lo que ya marcaste.");return}
+  if(rutas.some(x=>x.nombre===nombre)){let k=2;while(rutas.some(x=>x.nombre===nombre+" ("+k+")"))k++;nombre+=" ("+k+")"}
+  const r={id:Date.now(),nombre,creada:hoy(),items:filas.map(f=>({...f,e:"",m:"",t:0}))};
+  rutas.unshift(r);abrirRuta(r.id);
+  st.textContent="";{const nc=new Set(filas.map(f=>f.calle)).size;toast("Ruta cargada: "+filas.length+" direcciones"+(nc>1?" en "+nc+" calles":"")+"."+(foto?" Revisa que estén todas.":""))}
+ }catch(e){st.textContent="No pude leer el archivo (¿sin conexión la primera vez?). Intenta de nuevo."}
+}
+function marcar(i,e,m){const r=rGet();const it=r.items[i];if(!e&&it.nuevo){r.items.splice(i,1);rAbierto=-1;rSave();renderRuta();toast("Quitado de la ruta: "+it.calle+" "+it.num);return}it.e=e;it.m=m||"";it.t=e?Date.now():0;rAbierto=-1;rSave();renderRuta()}
+function irAVisita(i,motivo){
+ const r=rGet(),it=r.items[i];
+ if(!S.sent&&(S.v["RUT COMERCIO"]||S.v["NOMBRE DE FANTASIA"])){pend.unshift({id:Date.now(),S:JSON.parse(JSON.stringify(S))});ls.set("pend",pend);renderPend();toast("La visita que tenías quedó en Pendientes.")}
+ S=blank();S.fromRuta={rid:r.id,i};
+ putField("NOMBRE DE CALLE",it.calle);putField("NUMERACION DE CALLE",it.num);if(it.det)putField("Nº LOCAL",it.det);
+ if(it.comuna&&CFG.q["COMUNA"])S.v["COMUNA"]=/^SANTIAGO( CENTRO)?$/.test(it.comuna)?"SANTIAGO CENTRO":"OTRA";
+ if(motivo){S.v["IMPLEMENTACION DE POP"]="NO";S.v["MOTIVO DE NO IMPLEMENTACION"]=motivo}
+ if(!motivo&&it.e!=="V")marcar(i,"V");
+ $("vph").textContent="Sin foto";$("vst").textContent=VST;render();tab("V");scrollTo({top:0});
+}
+function resumen(r){
+ const v=r.items.filter(x=>x.e==="V"),n=r.items.filter(x=>x.e==="N"),p=r.items.filter(x=>!x.e);
+ const d=x=>x.calle+" "+x.num+(x.det?" "+x.det:"");
+ let s=r.nombre+" · "+largo(hoy())+"\nHechas "+(v.length+n.length)+" de "+r.items.length+": "+v.length+" visitadas, "+n.length+" sin instalar.";
+ const cs=callesDe(r);if(cs.length>1)s+="\n"+cs.map(([c,k])=>"· "+c+": "+(k.t-k.p)+" de "+k.t).join("\n");
+ if(n.length)s+="\n\nSin instalar:\n"+n.map(x=>"- "+d(x)+": "+x.m).join("\n");
+ const nv=r.items.filter(x=>x.nuevo);
+ if(nv.length)s+="\n\nAgregados en terreno (no estaban en la base):\n"+nv.map(x=>"- "+d(x)+(x.e==="N"?": "+x.m:"")).join("\n");
+ if(p.length)s+="\n\nPendientes:\n"+p.map(x=>"- "+d(x)).join("\n");
+ return s;
+}
+function renderRuta(){
+ const r=rGet(),box=$("rAct");$("rLoad").hidden=!!r;box.hidden=!r;
+ const pend=rutas.reduce((s,x)=>s+x.items.filter(i=>!i.e).length,0);$("rbadge").textContent=pend?" · "+pend:"";
+ const pn=r?r.items.filter(x=>!x.e).length:0;
+ const sw=$("rSw");sw.textContent="";sw.hidden=!rutas.length;
+ if(rutas.length){const ch=el("div",{class:"chips"});
+  for(const x of rutas.slice(0,8)){const p=x.items.filter(i=>!i.e).length;ch.append(el("button",{type:"button",class:"chip","aria-pressed":x.id===rAct?"true":"false",text:x.nombre+(p?" · "+p+" pend.":" · lista"),onclick:()=>abrirRuta(x.id)}))}
+  ch.append(el("button",{type:"button",class:"chip",text:"+ Cargar otra ruta",onclick:()=>{rAct=null;rSave();renderRuta()}}));
+  sw.append(el("p",{class:"hint",style:"margin:0 0 8px",text:rutas.length>1?"Tus rutas (las visitas se marcan en la que corresponda, aunque no esté abierta):":"Tu ruta:"}),ch)}
+ renderRHist();if(!r)return;
+ box.textContent="";
+ const v=r.items.filter(x=>x.e==="V").length,n=r.items.filter(x=>x.e==="N").length,T=r.items.length;
+ box.append(el("h2",{text:r.nombre}),
+  el("div",{class:"rprog",role:"img","aria-label":v+" visitadas, "+n+" sin instalar, "+pn+" pendientes"},el("span",{class:"pv",style:"width:"+(v/T*100)+"%"}),el("span",{class:"pn",style:"width:"+(n/T*100)+"%"})),
+  el("p",{class:"hint",text:(v+n)+" de "+T+" hechas · "+v+" visitadas · "+n+" sin instalar · "+pn+" pendientes"}));
+ const bus=el("input",{type:"text",id:"rbus",placeholder:"Buscar número o calle…",inputmode:"search",autocomplete:"off"});bus.value=rBusca;
+ bus.addEventListener("input",()=>{rBusca=bus.value;pintarLista()});
+ const fl=el("div",{class:"chips",style:"margin:10px 0"});
+ for(const[k,t]of[["P","Pendientes ("+pn+")"],["T","Todas ("+T+")"],["H","Hechas ("+(v+n)+")"]])fl.append(el("button",{type:"button",class:"chip","aria-pressed":rFiltro===k?"true":"false",text:t,onclick:()=>{rFiltro=k;renderRuta()}}));
+ const cs=callesDe(r);
+ if(rCalle&&!cs.some(([c])=>c===rCalle))rCalle="";
+ const fc=cs.length>1?el("div",{class:"chips",style:"margin:0 0 10px"}):null;
+ if(fc){fc.append(el("button",{type:"button",class:"chip","aria-pressed":!rCalle?"true":"false",text:"Todas las calles ("+cs.length+")",onclick:()=>{rCalle="";renderRuta()}}));
+  for(const[c,k]of cs)fc.append(el("button",{type:"button",class:"chip","aria-pressed":rCalle===c?"true":"false",text:c+" · "+(k.p?k.p+" de "+k.t:"✓ "+k.t),onclick:()=>{rCalle=c;renderRuta()}}))}
+ const ul=el("ul",{class:"rlist",id:"rul"});
+ box.append(bus,fl,fc,ul,el("div",{class:"row",style:"margin-top:14px"},
+  el("button",{type:"button",class:"btn pri",text:"PDF de la ruta completada",onclick:e=>entregarPDF(r,e.currentTarget)}),
+  el("button",{type:"button",class:"btn",text:"Copiar resumen",onclick:async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(resumen(r));b.textContent="Copiado"}catch(x){b.textContent="No se pudo"}setTimeout(()=>b.textContent="Copiar resumen",1600)}}),
+  el("a",{class:"btn",href:"https://wa.me/?text="+encodeURIComponent(resumen(r)),target:"_blank",rel:"noopener",text:"Enviar por WhatsApp"}),
+  ));
+ pintarLista();
+}
+function pintarLista(){
+ const r=rGet(),ul=$("rul");if(!r||!ul)return;ul.textContent="";
+ const q=norm(rBusca);let shown=0,last="";const multi=callesDe(r).length>1;
+ r.items.forEach((it,i)=>{
+  if(rCalle&&it.calle!==rCalle)return;
+  if(rFiltro==="P"&&it.e&&rAbierto!==i)return;if(rFiltro==="H"&&!it.e)return;
+  if(q&&!norm(it.calle+" "+it.num+" "+it.det).includes(q))return;
+  shown++;
+  if(multi&&!rCalle&&it.calle!==last){last=it.calle;ul.append(el("li",{class:"rcab",text:it.calle}))}
+  const li=el("li",{class:"ri"+(it.e==="V"?" okv":it.e==="N"?" okn":"")});
+  li.append(el("div",{class:"rh"},el("span",{class:"rn",text:it.num}),el("span",{class:"rc"},el("b",{text:it.calle}),it.det?el("small",{text:" · "+it.det}):null,it.nuevo?el("small",{class:"nuevo",style:"margin-left:6px",text:"Agregado en terreno"}):null)));
+  if(it.e==="V")li.append(el("p",{class:"rs",text:"✓ Visitado · "+hhmm(it.t)}),el("div",{class:"acts"},el("button",{type:"button",class:"btn",text:"Abrir en Visita",onclick:()=>irAVisita(i)}),el("button",{type:"button",class:"btn",text:"Deshacer",onclick:()=>marcar(i,"")})));
+  else if(it.e==="N")li.append(el("p",{class:"rs",text:"✗ No: "+corto(it.m)+" · "+hhmm(it.t)}),el("div",{class:"acts"},el("button",{type:"button",class:"btn",text:"Registrar en formulario",onclick:()=>irAVisita(i,it.m)}),el("button",{type:"button",class:"btn",text:"Deshacer",onclick:()=>marcar(i,"")})));
+  else if(rAbierto===i){const ch=el("div",{class:"mot"});for(const m of motivos())ch.append(el("button",{type:"button",class:"chip",text:corto(m),onclick:()=>marcar(i,"N",m)}));ch.append(el("button",{type:"button",class:"chip",text:"Cancelar",onclick:()=>{rAbierto=-1;pintarLista()}}));li.append(el("p",{class:"rs",text:"¿Por qué no se instaló?"}),ch)}
+  else li.append(el("div",{class:"acts"},el("button",{type:"button",class:"btn pri",text:"Visitar",onclick:()=>irAVisita(i)}),el("button",{type:"button",class:"btn",text:"No se instaló",onclick:()=>{rAbierto=i;pintarLista()}})));
+  ul.append(li);
+ });
+ if(!shown)ul.append(el("li",{class:"hint",text:rFiltro==="P"&&!q?"¡Ruta terminada! No quedan direcciones pendientes.":"No hay direcciones que coincidan."}));
+}
+function renderRHist(){
+ const ul=$("rlist");ul.textContent="";$("rHist").hidden=!rutas.length;
+ for(const r of rutas){const h=r.items.filter(x=>x.e).length;let armed=0;
+  const del=el("button",{type:"button",class:"btn",text:"Borrar",onclick:()=>{if(!armed){armed=1;del.textContent="¿Seguro?";setTimeout(()=>{armed=0;del.textContent="Borrar"},3000);return}rutas=rutas.filter(x=>x.id!==r.id);if(rAct===r.id)rAct=null;rSave();renderRuta()}});
+  ul.append(el("li",{class:"pi"},el("div",{text:r.nombre+" · "+h+" de "+r.items.length+" · "+largo(r.creada)}),el("div",{class:"acts"},el("button",{type:"button",class:"btn",text:r.id===rAct?"Abierta":"Abrir",onclick:()=>{abrirRuta(r.id);scrollTo({top:0})}}),del)))}
+}
+function tab(t){$("vV").hidden=t!=="V";$("vR").hidden=t!=="R";document.querySelector(".bar").hidden=t!=="V";$("tabV").setAttribute("aria-pressed",t==="V");$("tabR").setAttribute("aria-pressed",t==="R");document.body.classList.toggle("enruta",t==="R");ls.set("tab",t);if(t==="R")renderRuta()}
+$("tabV").addEventListener("click",()=>tab("V"));$("tabR").addEventListener("click",()=>tab("R"));
+$("rfile").addEventListener("change",e=>{const f=e.target.files[0];if(f)cargarRuta(f,false);e.target.value=""});
+for(const id of ["rfoto","rgal"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f)cargarRuta(f,true);e.target.value=""});
+
+/* ---------- cruce visita ↔ ruta ---------- */
+const numDe=v=>String(v||"").replace(/\D/g,"");
+function calleDeRuta(calle){
+ const qb=cbase(calle);if(qb.length<3)return null;
+ for(const r of [...rutas].sort((a,b)=>(b.id===rAct)-(a.id===rAct))){const it=r.items.find(x=>{const b=cbase(x.calle);return b===qb||csim(qb,b)>=.85});if(it)return{r,ref:it}}
+ return null;
+}
+function agregarARuta(cr,no,mot){
+ const r=cr.r,ref=cr.ref,num=numDe(S.v["NUMERACION DE CALLE"]),det=up(String(S.v["Nº LOCAL"]||"").trim());
+ const dir=ref.calle+" "+num+(det?" "+det:"");
+ const it={calle:ref.calle,num,det,comuna:ref.comuna||"SANTIAGO",region:ref.region||"",prov:ref.prov||"",dir,full:dir+", "+tit(ref.comuna||"Santiago")+", Región Metropolitana de Santiago",e:no?"N":"V",m:no?mot:"",t:Date.now(),nuevo:true};
+ const same=r.items.map((x,i)=>[x,i]).filter(([x])=>cbase(x.calle)===cbase(ref.calle));
+ let pos=r.items.length;
+ if(same.length){const menor=same.filter(([x])=>+numDe(x.num)<=+num);pos=(menor.length?menor[menor.length-1][1]:same[0][1]-1)+1}
+ r.items.splice(pos,0,it);rSave();renderRuta();
+ setTimeout(()=>toast("＋ Agregado a la ruta \""+r.nombre+"\": "+dir+" (no estaba en la base)"),600);
+}
+function enRuta(calle,num,det){
+ num=numDe(num);if(!calle||!num)return null;const qb=cbase(calle);if(qb.length<3)return null;
+ const dn=norm(det),hits=[];
+ for(const r of [...rutas].sort((a,b)=>(b.id===rAct)-(a.id===rAct)))
+  r.items.forEach((it,i)=>{if(numDe(it.num)!==num)return;const b=cbase(it.calle);if(b===qb||csim(qb,b)>=.75)hits.push({r,i,it,ok:!dn||norm(it.det)===dn})});
+ if(!hits.length)return null;
+ return hits.find(h=>!h.it.e&&h.ok)||hits.find(h=>!h.it.e)||hits[0];
+}
+function marcarDesdeVisita(){
+ let h=null;
+ if(S.fromRuta){const r=rutas.find(x=>x.id===S.fromRuta.rid);if(r&&r.items[S.fromRuta.i])h={r,i:S.fromRuta.i,it:r.items[S.fromRuta.i]}}
+ if(!h)h=enRuta(S.v["NOMBRE DE CALLE"],S.v["NUMERACION DE CALLE"],S.v["Nº LOCAL"]);
+ const no=S.v["IMPLEMENTACION DE POP"]==="NO",mot=S.v["MOTIVO DE NO IMPLEMENTACION"]||"";
+ if(!h){const cr=calleDeRuta(S.v["NOMBRE DE CALLE"]);if(cr&&numDe(S.v["NUMERACION DE CALLE"]))agregarARuta(cr,no,mot);return}
+ if(h.it.e&&!(no&&mot&&h.it.e==="V"))return;
+ if(h.it.e==="N"&&!no)return;
+ h.it.e=no?"N":"V";h.it.m=no?mot:"";h.it.t=Date.now();rSave();renderRuta();
+ setTimeout(()=>toast((no?"✗ Marcado como no instalado":"✓ Marcado como visitado")+" en la ruta: "+h.it.calle+" "+h.it.num+(h.it.det?" "+h.it.det:"")),600);
+}
+function renderEnRuta(){
+ const p=$("enruta");if(!p)return;
+ const h=enRuta(S.v["NOMBRE DE CALLE"],S.v["NUMERACION DE CALLE"],S.v["Nº LOCAL"]);
+ const cr=h?null:calleDeRuta(S.v["NOMBRE DE CALLE"]);
+ const rn=$("rnums");
+ if(rn){rn.textContent="";const pend=cr?cr.r.items.filter(x=>!x.e&&cbase(x.calle)===cbase(cr.ref.calle)):[];
+  rn.hidden=!pend.length||!!h;
+  if(pend.length&&!h){rn.append(el("p",{text:"Números pendientes de la ruta en esta calle:"}));for(const x of pend.slice(0,14))rn.append(el("button",{type:"button",class:"chip",text:x.num+(x.det?" · "+x.det:""),onclick:()=>{putField("NUMERACION DE CALLE",x.num);if(x.det)putField("Nº LOCAL",x.det);else{S.v["Nº LOCAL"]="";if(reg["Nº LOCAL"])reg["Nº LOCAL"].value=""}sync()}}))}}
+ if(!h&&cr&&numDe(S.v["NUMERACION DE CALLE"])){p.hidden=false;p.textContent="＋ Este número no está en tu ruta \""+cr.r.nombre+"\", pero la calle sí: se agregará a la ruta como local nuevo al abrir el formulario.";return}
+ p.hidden=!h;if(!h)return;
+ p.textContent=h.it.e?"✓ Esta dirección está en tu ruta \""+h.r.nombre+"\" y ya está marcada.":"✓ Esta dirección está en tu ruta \""+h.r.nombre+"\": se marcará sola al abrir el formulario.";
+}
+/* ---------- PDF de la ruta completada ---------- */
+const tit=s=>String(s||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+async function pdfRuta(r){
+ await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","jspdf");
+ if(!window.jspdf?.jsPDF?.API?.autoTable)await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js","__no");
+ const mot=motivos(),num=m=>{const i=mot.indexOf(m);return i<0?"X":String(i+1)};
+ const moda=k=>{const f={};for(const it of r.items)if(it[k])f[tit(it[k])]=(f[tit(it[k])]||0)+1;return Object.keys(f).sort((a,b)=>f[b]-f[a])[0]||""};
+ const prov=moda("prov")||tit((r.nombre.match(/BASE\s+(\S+)/i)||[])[1]||""),reg=moda("region")||"Metropolitana";
+ const body=r.items.map(it=>[it.full?it.full:(it.dir||it.calle+" "+it.num)+", "+tit(it.comuna||"Santiago")+", Región Metropolitana de Santiago",it.calle,it.num,it.e==="N"?num(it.m):it.e==="V"?"OK":"",tit(it.comuna||"Santiago"),tit(it.region)||reg,tit(it.prov)||prov]);
+ const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"letter"});
+ doc.autoTable({head:[["DIRECCIÓN","CALLE","NUMERO","NO TIENE TBK","COMUNA","REGIÓN","PROVEEDOR"]],body,startY:34,margin:{left:40,right:40},theme:"grid",
+  styles:{font:"helvetica",fontSize:7,cellPadding:{top:2.6,bottom:2.6,left:3,right:3},lineColor:[120,120,120],lineWidth:.4,textColor:[20,20,20],valign:"middle"},
+  headStyles:{fillColor:[0,153,219],textColor:255,fontStyle:"bold",halign:"center"},
+  columnStyles:{0:{cellWidth:250},1:{cellWidth:85,halign:"center"},2:{cellWidth:55,halign:"center"},3:{cellWidth:85,halign:"center",fontStyle:"bold",fontSize:9},4:{cellWidth:60,halign:"center"},5:{cellWidth:60,halign:"center"},6:{cellWidth:65,halign:"center"}},
+  didParseCell:d=>{if(d.section==="body"&&r.items[d.row.index]?.nuevo)d.cell.styles.fillColor=[255,241,200];if(d.section==="body"&&d.column.index===3){if(d.cell.raw==="OK")d.cell.styles.textColor=[30,120,70];else if(d.cell.raw)d.cell.styles.textColor=[180,70,20]}}});
+ let y=doc.lastAutoTable.finalY+14;const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ const nvs=r.items.filter(x=>x.nuevo).length;
+ const ley=["NO TIENE TBK:  OK = visitado / implementado"].concat(mot.map((m,i)=>(i+1)+" = "+nice(m)),nvs?["Filas en amarillo: "+nvs+" locales agregados en terreno (no estaban en la ruta base)."]:[]);
+ doc.setFontSize(7);doc.setTextColor(60);
+ for(const l of ley){if(y>H-24){doc.addPage();y=40}doc.text(l,40,y);y+=9.5}
+ const v=r.items.filter(x=>x.e==="V").length,n=r.items.filter(x=>x.e==="N").length;
+ doc.text("Completada el "+new Date().toLocaleDateString("es-CL")+(email?" por "+email:"")+" · "+v+" visitadas, "+n+" sin instalar, "+(r.items.length-v-n)+" pendientes.",40,Math.min(y+6,H-20));
+ return doc.output("blob");
+}
+async function entregarPDF(r,btn){
+ const old=btn.textContent;btn.textContent="Generando…";btn.disabled=true;
+ try{
+  const blob=await pdfRuta(r),name=r.nombre.replace(/[^\wÁÉÍÓÚÑáéíóúñ -]+/g,"").trim()+" - completada.pdf";
+  const file=new File([blob],name,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});btn.textContent=old;btn.disabled=false;return}catch(e){if(e&&e.name==="AbortError"){btn.textContent=old;btn.disabled=false;return}}}
+  const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;
+  if(dl){await dl.save({filename:name,data:blob})}
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ }catch(e){toast("No pude generar el PDF (¿sin conexión la primera vez?).")}
+ btn.textContent=old;btn.disabled=false;
+}
+
+/* ---------- barra ---------- */
+function addHist(n,l){hist=hist.filter(h=>h.d===hoy()&&h.l!==l);hist.unshift({d:hoy(),n,l,t:Date.now()});ls.set("hist",hist);renderHist()}
+function saveHist(){aprenderCalle(S.v["NOMBRE DE CALLE"]);marcarDesdeVisita();addHist(nombreDe(S),link())}
+function renderHist(){const h=hist.filter(x=>x.d===hoy());$("ntoday").textContent=h.length;const ul=$("hist");ul.textContent="";if(!h.length)ul.append(el("li",{text:"Aún no abres ningún formulario hoy."}));for(const x of h)ul.append(el("li",{},el("span",{text:new Date(x.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})+" · "+x.n}),el("a",{href:x.l,target:"_blank",rel:"noopener",text:"Reabrir"})))}
+$("open").addEventListener("click",e=>{
+ if(!navigator.onLine){e.preventDefault();guardarPendiente("Sin señal: la guardé como pendiente. Ábrela cuando vuelva la conexión.");return}
+ const fk=faltan();
+ if(fk.length&&!armedOpen){e.preventDefault();S.tried=1;sync();armedOpen=1;
+  const o=$("open"),m=$("miss");o.textContent="Abrir igual";
+  m.textContent="⚠ "+m.textContent.replace(/^Faltan: /,"Te falta: ")+". Toca aquí para ir, o \"Abrir igual\" si no aplica.";m.className="warn alerta";
+  clearTimeout(openT);openT=setTimeout(()=>{armedOpen=0;o.textContent="Abrir formulario";sync(true)},6000);return}
+ clearTimeout(openT);armedOpen=0;$("open").textContent="Abrir formulario";S.sent=1;saveHist();ls.set("draft",S)});
+$("miss").addEventListener("click",irAFalta);
+$("pend").addEventListener("click",()=>guardarPendiente());
+$("pchip").addEventListener("click",()=>{$("dpend").open=true;$("dpend").scrollIntoView({behavior:"smooth"})});
+addEventListener("online",()=>{if(pend.length){toast("Volvió la señal: tienes "+pend.length+(pend.length===1?" visita pendiente":" visitas pendientes")+".");$("dpend").open=true}});
+let armed=0;
+$("nueva").addEventListener("click",()=>{const b=$("nueva");
+ if(!S.sent&&!armed&&(S.v["RUT COMERCIO"]||S.v["NOMBRE DE FANTASIA"])){armed=1;b.textContent="¿Seguro?";setTimeout(()=>{armed=0;b.textContent="Nueva"},3000);return}
+ armed=0;b.textContent="Nueva";S=blank();$("vph").textContent="Sin foto";$("vst").textContent=VST;render();scrollTo({top:0})});
+$("email").addEventListener("input",e=>{email=e.target.value.trim();ls.set("email",email);sync(true)});
+{const ua=navigator.userAgent,local=/^(file|content):$/.test(location.protocol),inapp=/WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua)&&!window.claude;if(local||inapp)$("aviso").hidden=false}
+for(const id of ["vfile","vgal"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f)leerVoucher(f);e.target.value=""});
+if(!email)$("dfix").open=true;
+
+const boot=d=>{if(d&&d.S)S=d.S;buildIdx();render();renderHist();renderPend();renderRuta();if(ls.get("tab","V")==="R")tab("R")};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+getSample().then(s=>{if(s){hasSample=true;if($("rai"))$("rai").hidden=false}});
+}
+</script>
+</body>
+</html>
