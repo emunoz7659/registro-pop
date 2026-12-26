@@ -49,6 +49,12 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;text-decoration:none;font-size:15px;color:var(--ink)}
 .btn.pri{background:var(--lav);color:var(--lavk);border-color:var(--lavb)}
 .btn.mint{background:var(--mint);color:var(--mintk);border-color:var(--mintb)}
+.editban{max-width:640px;margin:14px auto 0;background:var(--peach);color:var(--peachk);border:1.5px solid var(--peachb);border-radius:16px;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.editban[hidden]{display:none!important}.editban span{flex:1 1 220px}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(30,26,50,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none!important}
+.sheet{background:var(--bg);color:var(--ink);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet h2{margin:0;font-size:20px}.sheet .big{min-height:54px;font-size:17px;width:100%}.sheet .link{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:40px}
 .btn.peach{background:var(--peach);color:var(--peachk);border-color:var(--peachb)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 140px}
@@ -62,9 +68,26 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 
 <main>
 <div id="vV">
-<details id="dpend" class="pend" hidden open><summary id="psum">Pendientes</summary><p class="hint">Visitas guardadas sin enviar. Ábrelas cuando tengas señal y adjunta las fotos.</p><ul class="hist" id="plist"></ul></details>
+<div id="editban" class="editban" hidden></div>
+<details id="dpend" class="pend" hidden open><summary id="psum">Pendientes</summary><p class="hint">Visitas cuyo formulario todavía no se envía (faltaban fotos, señal u otro dato). Ábrelas, adjunta lo que falte y envía.</p><ul class="hist" id="plist"></ul></details>
 <style>
 .vou{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:14px}
+.dbar{margin:0 0 10px}.dbar .btn{width:100%}.drvok{font-weight:800;color:var(--mintk);background:var(--mint);border:1.5px solid var(--mintb);border-radius:12px;padding:8px 12px;margin:0 0 6px}
+.dbar .mini{display:flex;gap:8px;flex-wrap:wrap}.dbar .mini .btn{width:auto;flex:1 1 140px;min-height:38px;font-size:13px}
+.dst{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fslot{border:1.5px dashed var(--lavb);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--soft)}
+.fslot.ok{border-style:solid;border-color:var(--mintb);background:var(--mint)}
+.fslot .ft{font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}.fslot .ft small{font-weight:700;color:var(--mut);white-space:nowrap;font-size:12px}
+.fslot .fi{aspect-ratio:4/3;border-radius:10px;background:var(--lav);display:grid;place-items:center;overflow:hidden;color:var(--mut);font-size:12px}
+.fslot .fi img{width:100%;height:100%;object-fit:cover}
+.fslot .fb{display:flex;gap:6px}.fslot .fb .btn{flex:1;min-height:40px;padding:6px 8px;font-size:13px}
+.vou{display:flex!important;flex-direction:column;gap:10px}
+.vou .ph{width:100%!important;height:auto!important;min-height:64px;max-height:60vh}
+.vou .ph img{width:100%;height:auto;max-height:60vh;object-fit:contain;display:block;-webkit-touch-callout:default;user-select:auto}
+.vcopy{margin:0 0 8px}
+.vfs{position:fixed;inset:0;z-index:210;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+.vfs[hidden]{display:none!important}.vfs img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;-webkit-touch-callout:default}
 .vou .ph{width:96px;height:96px;border-radius:14px;background:var(--lav);display:grid;place-items:center;overflow:hidden;font-size:12px;color:var(--mut);text-align:center}
 .vou .ph img{width:100%;height:100%;object-fit:cover}
 .vou input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
@@ -82,14 +105,19 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 .qty .seg .chip{min-width:44px;padding:8px 0;text-align:center;border-radius:10px}
 </style>
 <section>
-<h2>Voucher <span>se lee solo</span></h2>
+<h2>Voucher</h2>
 <div class="vou">
-<div class="ph" id="vph">Sin foto</div>
-<div>
 <div class="row"><label class="btn mint" for="vfile">Sacar foto</label><label class="btn" for="vgal">Elegir de galería</label></div>
+<div class="ph" id="vph">Sin foto</div>
+<div id="vtools" hidden>
+<p class="hint vcopy"><b>Copiar el texto:</b> en iPhone, mantén apretado el texto de la foto y toca <b>Copiar</b>. En Android, mantén apretada la foto y elige <b>Google Lens → Texto → Copiar</b>. Después toca <b>Pegar texto del voucher</b>.</p>
+<p class="hint" id="vdrv" style="margin:0 0 8px"></p>
+<div class="row"><button type="button" class="btn" id="vfull" style="flex:1 1 120px">Ver en grande</button><button type="button" class="btn" id="vdl" style="flex:1 1 120px">Descargar foto liviana</button><button type="button" class="btn" id="vleer" style="flex:1 1 120px">Leer automático</button></div>
+</div>
+<div>
 
 <input type="file" id="vfile" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0"><input type="file" id="vgal" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
-<p id="vst" role="status" aria-live="polite">Saca la foto recta y con luz: se llenan RUT, código, nombre, rubro y dirección.</p>
+<p id="vst" role="status" aria-live="polite">Saca la foto recta, cerca y con luz. Después copia su texto y pégalo en "Pegar texto del voucher".</p>
 </div>
 </div>
 <button type="button" class="btn peach" id="vpbtn" style="width:100%;margin-top:12px">Pegar texto del voucher</button>
@@ -102,6 +130,15 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 <section id="s0"><h2>Comercio</h2></section>
 <section id="s1"><h2>Visita</h2></section>
 <section id="s2"><h2>Implementación</h2></section>
+<section id="fotos">
+<h2>Fotos de la publicidad</h2>
+<div id="dbar" class="dbar"></div>
+<p class="hint" style="margin-top:0">Sácalas aquí: se achican solas (unos 300 KB) y se guardan en el teléfono con nombre y en orden. En el formulario, elígelas desde <b>Recientes</b> o <b>Descargas</b>: suben mucho más rápido.</p>
+<div class="fgrid" id="fgrid"></div>
+<input type="file" id="fcam" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0"><input type="file" id="fgal" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
+<div class="row" style="margin-top:10px"><button type="button" class="btn" id="fsave" style="flex:1 1 140px">Guardar de nuevo</button><button type="button" class="btn" id="fshare" style="flex:1 1 140px" hidden>Compartir (Drive, Fotos…)</button></div>
+<p class="hint" id="fst" aria-live="polite"></p>
+</section>
 
 <style>
 details{border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:12px 0;background:var(--soft)}
@@ -115,6 +152,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .hist .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .hist .acts .btn{min-height:40px;padding:6px 12px;font-size:14px}
 .hist li.pi{display:block}
+.htop{display:flex;gap:8px;align-items:baseline}.htop .hn{font-weight:800;color:var(--lavk);min-width:22px}.htop .hhora{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
+.hdir{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:2px;color:var(--mut)}.hdir .hnum{font-size:20px;font-weight:800;color:var(--ink)}
 .toast{position:fixed;left:16px;right:16px;bottom:150px;max-width:600px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;z-index:5}
 .falta{outline:2px dashed var(--warn);outline-offset:4px;border-radius:12px}
 span.falta{color:var(--warn);font-weight:700;outline:0}
@@ -131,6 +170,7 @@ body.enruta{padding-bottom:30px}
 .ri.okv{background:var(--mint);border-color:var(--mintb);color:var(--mintk)}
 .ri.okn{background:var(--peach);border-color:var(--peachb);color:var(--peachk)}
 .rh{display:flex;gap:12px;align-items:baseline}
+.rmap{margin-left:auto;align-self:center;flex:none;font-size:13px;font-weight:700;color:var(--skyk);background:var(--sky);border:1.5px solid var(--skyb);border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap}
 .rn{font-size:26px;font-weight:800;min-width:64px}
 .rc small{font-weight:600}
 .rs{margin:6px 0 0;font-weight:700;font-size:14px}
@@ -152,7 +192,7 @@ body.enruta{padding-bottom:30px}
 <div class="f"><label for="email">Tu correo (el del formulario)</label><input type="email" id="email" autocomplete="email" placeholder="nombre@gmail.com"></div>
 <p class="hint">Tipo de visita, comuna, ciudad, región y tipo de lugar se recuerdan solos entre visitas.</p>
 </details>
-<details id="dhist"><summary>Visitas de hoy</summary><ul class="hist" id="hist"></ul></details>
+<details id="dhist"><summary id="hsum">Visitas de hoy</summary><ul class="hist" id="hist"></ul></details>
 <details id="dform"><summary>Formulario de la semana</summary>
 <p class="hint" id="fcur"></p>
 <p class="hint">Si llega un formulario nuevo: ábrelo en el computador, guárdalo con Ctrl + S ("Página web, solo HTML") y cárgalo aquí. La herramienta reconoce las preguntas por su nombre.</p>
@@ -194,20 +234,35 @@ body.enruta{padding-bottom:30px}
 <button class="btn" id="nueva" type="button">Nueva</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="vfs" id="vfs" hidden role="dialog" aria-label="Foto del voucher"><img id="vfsimg" alt="Foto del voucher en grande"><button type="button" class="btn" id="vfsx">Cerrar</button></div>
+<div class="modal" id="cambio" hidden role="dialog" aria-modal="true" aria-labelledby="camt"><div class="sheet">
+<h2 id="camt">Tienes una visita sin enviar</h2>
+<p class="hint" id="camd"></p>
+<button type="button" class="btn mint big" id="camg">Guardar en pendientes y seguir</button>
+<button type="button" class="btn peach big" id="camx">Descartar lo que llevo</button>
+<button type="button" class="btn link" id="camv">Volver a esta visita</button>
+</div></div>
+<div class="modal" id="envio" hidden role="dialog" aria-modal="true" aria-labelledby="envt"><div class="sheet">
+<h2 id="envt">¿Enviaste el formulario de Google?</h2>
+<p class="hint" id="envd"></p>
+<button type="button" class="btn mint big" id="envsi">Sí, lo envié</button>
+<button type="button" class="btn peach big" id="envno">No, dejar como pendiente</button>
+<button type="button" class="btn link" id="envtodavia">Todavía lo estoy llenando</button>
+</div></div>
 <p class="photos">Adjuntas en el formulario: voucher (pág. 2) · fachada, POP ext. e int. (pág. 4)</p>
 </div></div>
 
 <script>
 {
 const CFG0={"path":"e/1FAIpQLSdGQ5AZxKmMPR0YWTxxfsI5f2wmFzpz29wZyjrVLR_fKeDCSg","title":"IMPLEMENTACION NUEVO POP - 12 DIC - 2º semana","q":{"RE IMPLEMENTADO":{"e":1905104645,"r":1,"o":["SI","NO"]},"RUT COMERCIO":{"e":997085350,"r":1,"o":null},"CODIGO DE COMERCIO":{"e":1004737043,"r":1,"o":null},"RAZÓN SOCIAL":{"e":718148968,"r":1,"o":null},"NOMBRE DE FANTASIA":{"e":1908560496,"r":1,"o":null},"RUBRO TBK":{"e":438652128,"r":1,"o":["ABASTECIMIENTO DE INSUMO Y MAT. PRIMA","ABOGADOS","ABONOS E INSECTICIDAS","ACADEMIAS DE MUSICA Y DANZA","ADMINISTRACION DE EDIFICIOS Y CONDOMINIOS","ADMINISTRADORES DE FONDOS DE INVERSION","ADMINISTRADORES DE FONDOS DE VIVIENDA","ADMINISTRADORES DE FONDOS MUTUOS","ADMINISTRADORES DE PUERTOS","ADMINISTRADORES PREVISIONAL VOLUNTARIO","AEROLINEAS","AFINIDADES NO BENEFICAS","AFP","AGENCIA DE EMPLO","AGENCIA DE VALORES","AIRE ACONDICIONADO Y VENTILACION","RENT A CAR","ALFOMBRAS","ALIMENTOS EN GENERAL","AMBULANCIA","ANIMALES DOMESTICOS","ANTIGUEDADES","APART HOTEL","APUESTAS Y JUEGOS DE AZAR","ARMERIAS","ARQUITECTOS","ARREGLOS FLORALES","ARRIENDOS DE AUTOMOVILES","ARRIENDOS DE MOTOS","ARTES, GRAFICAS E IMPRENTA","ARTESANIAS","ARTICULOS DE CUERO","ARTICULOS DE CUMPLEAÑOS Y BROMA","ARTICULOS DE REGALO Y SOUVENIRS","ARTICULOS ELECTRONICOS","ARTICULOS MEDICOS Y DENTALES","ARTICULOS ORTOPEDICOS","ARTICULOS PARA CAMPING","ARTICULOS PARA COCINA","ARTICULOS PARA DEPORTE Y CAMPING","ARTICULOS PARA HOMBRES","ARTICULOS PARA MATRIMONIO, BAUTIZO, COMUNIONES","ARTICULOS PARA MUJER","ARTICULOS, SISTEMAS ELECTRICOS Y ELECTRONICOS","BALDOSAS Y PISO","BANCA SEGURA","BANQUETEROS Y AFINES","BARES, PUBS Y FUENTES DE SODA","BARRACAS DE FIERRO","BARRACAS DE FIERRO Y MADERA","BICICLETAS Y RODADOS","BOITES Y CLUBES NOCTURNOS","BOTILLERIAS","BUSES","CAFETERIAS Y SALONES DE TE","CALZADOS PARA HOMBRES","CALZADOS PARA MUJER","CALZADOS PARA NINOS Y GUAGUAS","CAMPING Y CAMPAMENTOS","CANCHAS DE TENIS Y CENTRO DEPORTIVOS","CANCHAS PARA BOLOS","CANDIDATURAS POLITICAS","CARNICERIAS, FRIGORIFICOS","CARTERAS","CASAS DE CAMBIO","CASAS DE REMATE","CASAS DE REPOSO","CASINOS DE JUEGOS","CEMENTARIOS","CENTROS DE EVENTOS","CENTROS INVERNALES","CENTROS MEDICOS","CERRAJERIA","CINES","CLINICAS (MEDICAS)","CLINICAS DENTALES","CLINICAS PSIQUITARAS","CLINICAS VETERINARIAS","CLUBES SOCIALES","COLEGIOS AFINIDADES","COLEGIOS Y AGRUPACIONES PROFESIONALES","COLEGIOS Y ESTABLECIMIENTOS EDUCACIONALES","COMBUSTIBLE","COMIDAS PREPARADAS","COMPANIAS DE GAS LICUADO","COMPANIAS NAVIERAS Y CRUCEROS","COMPRA VENTA DE AUTOS","COMPRA VENTA Y ARRIENDO DE MOTOS","CINFITERIAS Y BOMBONERIAS","CONSERVADORES","CONSTRUCTORAS","COOPERATIVAS","CORDONERIAS Y PAQUETERIAS","CORREDORES DE BOLSA","CORREDORES DE PROPIEDADES","CORREDORES SEGUROS","CORTINAS Y TAPICES","CRISTALERIAS","CUPONERAS","DENTISTAS","DISCOS Y CASSETTE","DISCOTHEQUES","EDITORIALES","ELECTRICAS","ELECTRICCAS VIP","EMPRESAS DE FACTORING","EMPRESAS DE LEASING","ENTIDADES GREMIALES","ENTRETENIMIENTOS ELECTRONICOS PARQUE DIVERSIONES","EQUIPOS COMPUTACIONALES Y ACCESORIOS","ESCUELAS DE CONDUCTORES","ESCUELAS DE IDIOMAS","ESTACIONAMIENTOS DE AUTOMOVILES","ESTADIOS Y CLUBES DEPORTIVOS","FARMACIAS","FASTO FOOD","FEE TRANSPORTES","FERIAS LIBRES Y MECADO DE ALIMENTACION","FERRETERIAS","FERRETERIAS VENTA EMPRESA","FERROCARILES","FINANCIAMIENTO AUTOMOTRIZ","FOTOCOPIAS","FUMIGACION Y DESINFECCION","FUNERARIAS","GALERIAS DE ARTE Y ARTICULOS DE ARTE","GALPONES METALICOS","GARAJES","GAS NATURAL","GAS NATURAL VIP","GASFITERIAS","GIMNASIOS E INSTIRUTOS DE CULTURA FISICA","GOL","GRANDES TIENDAS","HELADERIAS","HIPODROMOS","HOMEOPATIAS","HOSPITALES","HOTELES","IMPERMEABILIZACIONES","IMPORTADORES Y DISTRIBUIDORES DE AUTOS","IMPRENTAS","INMOBILIARIAS","INST. PROFESIONALES Y CENTRO FORMACION TECNICA","INSTALACIONES ELECTRICAS","INSTALACIONES SANITARIAS","INSTRUMENTOS MUSICALES","ISAPRES","JARDINES INFANTILES","JOYERIAS Y RELOJERIAS","JUGUETERIAS","KINESIOLOGOS","KIOSKOS","LABORATORIOS CLINICOS","LABORATORIOS MEDICOS Y DENTALES","LAMPARAS","LAVANDERIAS Y TINTORERIAS","LIBRERIAS","LIMPIEZA DE ALFOMBRAS Y TAPICES","LINEAS AEREAS","MALETERIAS","MAQUINARIAS Y HERRAMIENTAS","MAQUINAS DE COSER Y/O TEJER","MAQUINAS PARA OFICINAS","MARTILLEROS PUBLICOS","MATERIALES DE CONSTRUCCION","MEDICOS","MEMBRESIAS DE SERVICIOS TURISTICOS","MENAJE Y CRISTALERIAS","MINIMARKET","MINORISTAS DUALES","MONORISTAS PUROS","MOTELES","MUDANZAS Y FLETES","MUEBLERIAS","MUEBLES Y ARTICULOS DE DORMITORIO","MUBELES DE COCINA","MUEBLES DE MIMBRE","MUEBLES DE TERRAZA Y MIMBRE","MUEBLES PARA OFICINA","MUTUARIAS","NEUMATICOS Y BATERIAS","NINERAS","NOTARIAS","OFICINAS DE ARQUITECTOS","OFICINAS DE INGENERIA","OPERADORES MAYORISTAS","OPTICAS","ORTOPEDISTAS","OTROS CONTRATISTAS","OTROS DE DEPORTES NO CLASIFICADO","SERVICIOS","OTROS DE TRANSPORTE NO CLASIFICADO","OTROS DEL RUBRO ALIMENTOS","OTROS DEL RUBRO ENTRETENIMIENTO","OTROS DEL RUBRO ESPECIALIDADES","OTROS DEL RUBRO PARA EL HOGAR","OTROS DEL RUBRO SALUD","OTROS PROFESIONALES","OTROS SERVICIOS DEL RUBRO SERVICIOS","OTROS SERVICIOS FINANCIEROS","PANADERIAS","PANTALONES","PAPELES MURALES","PARAGUAS","PARTIDOS POLITICOS","PASTELERIAS","PEAJES URBANOS E INTERUBANOS","PELETERIAS","PELUCAS Y POSTIZOS","PELUQUERIAS PARA ANIMALES","PELUQUERIAS PARA CABALLEROS","PELUQUERIAS Y SALONES DE BELLEZA","PERFILES DE ALUMINIO","PERFUMERIAS","PERSIANAS","PERSIANAS Y VENTANAS","PESCADERIAS (MARISCOS)","PINTURAS","PISCINAS","PIZZERIAS","PLASTICOS","PODOLOGISTAS","POSTERS","PRACTICANTES Y ENFERMERAS","PREUNIVERSITARIOS","PSICOLOGOS Y PSIQUIATRAS","RADIOS TAXIS Y LIMUSINAS","RADIOLOGIA","RECAUCHAJES Y VULCANIZACION","REJAS METALICAS","REPARACION RADIO Y TELEVISION","REPARADORA DE CALZADOS","REPUESTOS Y ACCESORIOS","RESIDENCIALES","RESTAURANTE DE HOTEL","RESTAURANTES","REVISIONES TECNICAS","REVISTAS PERIODICOS Y SUSCRIPCIONES","RIEGO DE JARDINES","ROPA DE CAMA","ROPA INTERIOR PARA MUJER","ROPA MATERNAL","ROTISERIA (FIAMBRERIA)","SABANAS Y TOALLAS","SALAS CUNAS","SALONES DE BELLEZA Y COSMETOLOGIA","SALONES DE ESTETICA CORPORAL","SALONES DE MASAJE","SANITARIAS","SANITARIAS VIP","SANITARIOS","SANITARIOS Y ARTICULOS PARA EL BANO","SASTRERIAS, COSTURERIAS Y REPARACION","SEGURO DE VIDA","SEGUROS GANERALES","SERV. DE EDUACION NO CLASIFICADO EN OTRO LUGAR","SERVICIOS CONTRATISTAS MENORES","SERVICIOS COURIER","SERVICIOS DE ASEO Y MANTENCION","SERVICIOS DE CONTABILIDAD Y AUDITORIA","SERVICIO DE REMOLQUE","SERVICIO DE SEGURIDAD","SERVICIOS DECORACION DE INTERIORES","SERVICIOS ESPECIALIZADOS AUTOMOTRICES","SERVICIOS INTERNET","SERVICIOS TELECOMUNICACIONES","SERVICIOS VETERINARIOS","SUPERMERCADOS","SUPERMARCADOS CASO A CASO","TATUAJES Y PERFORACIONES DE PARTE DEL CUERPO","TAXIS AEREOS","TEATROS","TELEFONIA FIJA","TELEFONIA FIJA VIP","TELEFONIA MOVIL","TERMAS","TICKETERAS","TIEMPO COMPARTIDO","TIENDA DE ELECTRODOMESTICOS Y ELECTRONICOS","TIENDA DE GENEROS Y TEXTILES","TIENDAS DE ARTE Y REVELADOS","TIENDA DE ARTICULOS PARA PISCINA","TIENDA DE CALZADOS PARA LA FAMILIA","TIENAS DE CONVENIENCIA","TIENDAS DE LANAS","TIENDA DE ROPA PARA LA FAMILIA","TIENDA LIBRES DE IMPUESTOS","TIENDA PARA NINOS Y GUAGUAS","TIENDAS POR DEPARTAMENTO","TIENDAS Y FABRICAS DE TEJIDOS","TURISMO AVENTURA","TV CABLE/SERV.INTERNET","UNIVERSIDADES","UNIVERSIDADES AFINIDADES","VENTAS DE EMBARCACIONES Y AFINES","VESTUARIO DEPORTIVO","VESTUARIO PARA GUGUAS","VESTUARIO PARA HOMBRES","VESTUARIO PARA MUJERES","VESTUARIO PARA NINOS","VIDEO CLUBES","VIDRIERIAS Y PAPELES MURALES","VINO Y LICORES","VIVEROS, CESPED Y JARDINES"]},"PRODUCTO TBK":{"e":1603882720,"r":1,"o":["POS INALÁMBRICO (MOVE 5000)","POS FIJO","POS INALÁMBRICO (SMART POS)","POS INALÁMBRICO (POCKET POS)","POS INALÁMBRICO (MOBILE POS)","NO TIENE"]},"TIPO DE VISITAS":{"e":2134276176,"r":1,"o":["BARRIDO","BASE - CAMPAÑA REACTIVACION","BASE - CAMPAÑA IMPULSA TU NEGOCIO","BASE - REFERENCIA"]},"FECHA DE VISITA":{"e":2091984218,"r":1,"o":null},"NOMBRE DE CALLE":{"e":266282796,"r":1,"o":null},"NUMERACION DE CALLE":{"e":394444647,"r":1,"o":null},"Nº LOCAL":{"e":627415301,"r":0,"o":null},"COMUNA":{"e":648844663,"r":1,"o":["SANTIAGO CENTRO","OTRA"]},"CIUDAD":{"e":1426891981,"r":1,"o":["SANTIAGO","OTRA"]},"REGION":{"e":548984768,"r":1,"o":["XIII REGION METROPOLITANA","OTRA"]},"TIPO LUGAR COMERCIO":{"e":46789633,"r":1,"o":["LOCAL","BLOCK","DEPARTAMENTO","TERRENO","PARCELA"]},"CLASIFICACIÓN QUIEN RECIBE AL TRADER":{"e":173778076,"r":0,"o":["DUEÑO","EMPLEADO","FAMILIAR","AMIGO","REPRESENTANTE LEGAL"]},"CLASIFICACIÓN DEL CONTACTO ENTREGADO":{"e":1340335929,"r":0,"o":["DUEÑO","EMPLEADO","FAMILIAR","AMIGO","REPRESENTANTE LEGAL"]},"NOMBRE DEL CONTACTO":{"e":1058664162,"r":0,"o":null},"CELULAR DEL CONTACTO":{"e":1809422755,"r":0,"o":null},"MAIL DEL CONTACTO":{"e":903236308,"r":0,"o":null},"IMPLEMENTACION DE POP":{"e":836252806,"r":1,"o":["SI","NO"]},"MOTIVO DE NO IMPLEMENTACION":{"e":78215943,"r":0,"o":["CERRADO AL MOMENTO DE LA VISITA","DIRECCIÓN NO CORRESPONDE","LOCAL NO EXISTE, SE VENDIÓ, SE ARRIENDA, CERRADO PERMANENTE","RECINTO PRIVADO, REQUIERE PERMISO PREVIO","DESAFILIADO Y NO TIENE TBK","NO SE ENCUENTRA EL DUEÑO, NO AUTORIZADO","NO QUIERE POP"]},"ABIERTO / CERRADO":{"e":571923892,"r":0,"o":["1","2","3","0"]},"ADHESIVO ACCESO":{"e":1368164586,"r":0,"o":["1","2","3","0"]},"FLANGE TRANSBANK":{"e":387932346,"r":0,"o":["1","2","3","0"]},"STOPPER CAJA":{"e":1364586555,"r":0,"o":["1","2","3","0"]},"COLGANTE":{"e":1902762891,"r":0,"o":["1","2","3","0"]},"FOLLETO":{"e":179863941,"r":0,"o":["1","2","3","0"]},"CAPACITACIÓN":{"e":1040096522,"r":0,"o":["SI","NO"]},"COMPETENCIA":{"e":2045000077,"r":0,"o":["NO","GETNET","COMPRA AQUI","SUMUP","TUU","KLAP","MERCADO PAGO","BCI PAGO","BANCHILE PAGO","FUDO","VIRTUAL POS"]},"GESTION POST VENTA":{"e":831227823,"r":0,"o":["NO REQUIERE","CONECTIVIDAD - PROBLEMAS DE SEÑAL","INSUMOS - ROLLOS DE PAPEL","INSUMOS - CARGADORES O ACCESORIOS","EQUIPOS - ATENCIÓN TÉCNICA","EQUIPOS - CAMBIO EQUIPO DEFECTUOSO","EQUIPOS - UPGRADE EQUIPO MAS MODERNO","EQUIPOS - CAMBIO SOLUCION INTEGRADA","EQUIPOS - EQUIPO ADICIONAL","EQUIPOS - RETIRO DE EQUIPO","COMERCIAL -  PROBLEMA BOLETA","COMERCIAL - PROBLEMA ABONOS RECIBIDOS","COMERCIAL - CONDICIONES VS COMPETENCIA","COMERCIAL - OTRO"]},"OBSERVACION DE LA GESTION":{"e":1614522867,"r":0,"o":null},"MATERIAL POP GRANDE":{"e":1609746017,"r":0,"o":["PIZARRA PALOMA","NOMAD","BICICLETERO","MATERIAL RESTAURANTE","ATRIL RESTAURANTE","PET FRENDLY"]}}};
-const {SIN,COM:COMA}={"SIN": {"FERRETERIAS": "ferreteria herramienta herramientas clavos tornillos martillo taladro pernos candado ferre", "REPUESTOS Y ACCESORIOS": "repuestos repuesto auto autos automotriz autopartes partes piezas accesorios auto frenos embrague filtros lubricentro aceite motor", "SERVICIOS ESPECIALIZADOS AUTOMOTRICES": "taller mecanico mecanica automotriz desabolladura pintura auto lavado autos car wash alineacion", "NEUMATICOS Y BATERIAS": "neumaticos llantas ruedas gomas baterias bateria auto", "RECAUCHAJES Y VULCANIZACION": "vulca vulcanizacion vulcanizadora parche neumatico recauchaje pinchazo", "MINIMARKET": "minimarket almacen negocio barrio abarrotes despensa emporio provisiones", "TIENAS DE CONVENIENCIA": "tienda conveniencia ok market oxxo pronto upa 24 horas", "SUPERMERCADOS": "supermercado super mercado", "BOTILLERIAS": "botilleria copete cerveza licoreria depósito alcohol", "VINO Y LICORES": "vinos licores vineria destileria", "PANADERIAS": "panaderia pan amasanderia hallullas marraqueta", "PASTELERIAS": "pasteleria tortas kuchen dulces reposteria queque", "CINFITERIAS Y BOMBONERIAS": "confiteria bomboneria chocolates dulceria golosinas", "HELADERIAS": "heladeria helados", "CARNICERIAS, FRIGORIFICOS": "carniceria carne carnes pollo polleria frigorifico", "PESCADERIAS (MARISCOS)": "pescaderia pescado mariscos", "ROTISERIA (FIAMBRERIA)": "rotiseria fiambreria fiambres cecinas quesos", "FERIAS LIBRES Y MECADO DE ALIMENTACION": "feria verduleria verduras frutas fruteria mercado vega", "ALIMENTOS EN GENERAL": "alimentos comestibles granos frutos secos distribuidora alimentos", "COMIDAS PREPARADAS": "comida preparada colaciones almuerzos cocineria empanadas sushi delivery", "FASTO FOOD": "comida rapida fast food completos hamburguesas sandwich sangucheria papas fritas churrascos", "PIZZERIAS": "pizzeria pizza pizzas", "RESTAURANTES": "restaurante restoran restaurant picada comida cocina", "CAFETERIAS Y SALONES DE TE": "cafeteria cafe cafes salon te coffee", "BARES, PUBS Y FUENTES DE SODA": "bar pub schoperia fuente soda cerveceria", "KIOSKOS": "kiosko kiosco quiosco diarios", "FARMACIAS": "farmacia remedios medicamentos drogueria", "OPTICAS": "optica lentes anteojos", "PERFUMERIAS": "perfumeria perfumes cosmeticos maquillaje", "PELUQUERIAS Y SALONES DE BELLEZA": "peluqueria salon belleza uñas manicure estilista", "PELUQUERIAS PARA CABALLEROS": "barberia barber barbero peluqueria hombres", "PELUQUERIAS PARA ANIMALES": "peluqueria canina mascotas grooming", "ANIMALES DOMESTICOS": "mascotas pet shop petshop alimento perros gatos", "CLINICAS VETERINARIAS": "veterinaria veterinario clinica veterinaria", "LIBRERIAS": "libreria utiles escolares papeleria cuadernos libros", "FOTOCOPIAS": "fotocopias impresiones copias ciber", "IMPRENTAS": "imprenta impresion grafica", "JUGUETERIAS": "jugueteria juguetes", "JOYERIAS Y RELOJERIAS": "joyeria relojeria joyas relojes bisuteria", "TIENDA DE ROPA PARA LA FAMILIA": "ropa tienda ropa vestuario boutique", "VESTUARIO PARA MUJERES": "ropa mujer dama boutique femenina", "VESTUARIO PARA HOMBRES": "ropa hombre caballero", "VESTUARIO PARA NINOS": "ropa niños infantil", "VESTUARIO DEPORTIVO": "ropa deportiva deportes zapatillas sport sports deporte deportivo", "TIENDA DE CALZADOS PARA LA FAMILIA": "zapateria zapatos calzado zapatillas", "REPARADORA DE CALZADOS": "reparacion calzado zapatero remendon", "SASTRERIAS, COSTURERIAS Y REPARACION": "costureria modista arreglos ropa sastre", "LAVANDERIAS Y TINTORERIAS": "lavanderia tintoreria lavaseco", "TIENDA DE ELECTRODOMESTICOS Y ELECTRONICOS": "electrodomesticos electronica televisores refrigeradores lavadoras", "TELEFONIA MOVIL": "celulares celular telefonos accesorios celular carcasas reparacion celulares", "EQUIPOS COMPUTACIONALES Y ACCESORIOS": "computacion computadores notebooks informatica impresoras", "MATERIALES DE CONSTRUCCION": "materiales construccion cemento ladrillos", "BARRACAS DE FIERRO Y MADERA": "barraca madera maderas fierro", "PINTURAS": "pinturas pintura", "VIDRIERIAS Y PAPELES MURALES": "vidrieria vidrios espejos", "CERRAJERIA": "cerrajeria llaves copias llaves cerrajero", "GASFITERIAS": "gasfiter gasfiteria plomeria", "MUEBLERIAS": "muebleria muebles", "ARREGLOS FLORALES": "floreria flores arreglos florales", "VIVEROS, CESPED Y JARDINES": "vivero plantas jardin jardineria", "GIMNASIOS E INSTIRUTOS DE CULTURA FISICA": "gimnasio gym crossfit", "COMBUSTIBLE": "bencinera servicentro gasolinera combustible bencina copec shell", "ESTACIONAMIENTOS DE AUTOMOVILES": "estacionamiento parking", "HOTELES": "hotel hostal", "RESIDENCIALES": "residencial pension", "DENTISTAS": "dentista odontologo", "CLINICAS DENTALES": "clinica dental", "CENTROS MEDICOS": "centro medico consulta", "BICICLETAS Y RODADOS": "bicicletas bicicleteria bici", "ARTICULOS DE REGALO Y SOUVENIRS": "regalos souvenirs bazar", "ARTICULOS DE CUMPLEAÑOS Y BROMA": "cotillon cumpleaños fiestas globos", "TIENDA DE GENEROS Y TEXTILES": "generos telas textiles paqueteria", "CORDONERIAS Y PAQUETERIAS": "paqueteria merceria cordoneria botones hilos", "PLASTICOS": "plasticos desechables", "MENAJE Y CRISTALERIAS": "menaje bazar loza", "SALONES DE ESTETICA CORPORAL": "estetica depilacion spa", "TATUAJES Y PERFORACIONES DE PARTE DEL CUERPO": "tatuajes tattoo piercing", "INSTRUMENTOS MUSICALES": "instrumentos musica guitarras", "SERVICIOS COURIER": "courier envios encomiendas", "MAQUINARIAS Y HERRAMIENTAS": "maquinaria maquinas industriales herramientas electricas", "ARTICULOS PARA DEPORTE Y CAMPING": "deporte deportes sport sports camping implementos deportivos"}, "COM": ["FERRETERIAS", "REPUESTOS Y ACCESORIOS", "MINIMARKET", "BOTILLERIAS", "PANADERIAS", "PASTELERIAS", "FASTO FOOD", "RESTAURANTES", "COMIDAS PREPARADAS", "CAFETERIAS Y SALONES DE TE", "PELUQUERIAS Y SALONES DE BELLEZA", "VESTUARIO PARA MUJERES", "TIENDA DE ROPA PARA LA FAMILIA", "LIBRERIAS", "FARMACIAS", "TELEFONIA MOVIL", "ANIMALES DOMESTICOS", "CARNICERIAS, FRIGORIFICOS", "FERIAS LIBRES Y MECADO DE ALIMENTACION", "SERVICIOS ESPECIALIZADOS AUTOMOTRICES", "KIOSKOS", "OPTICAS", "JUGUETERIAS", "ARTICULOS DE REGALO Y SOUVENIRS"]};
+const {SIN,COM:COMA}={"SIN": {"FERRETERIAS": "ferreteria herramienta herramientas clavos tornillos martillo taladro pernos candado ferre construccion", "REPUESTOS Y ACCESORIOS": "repuestos repuesto auto autos automotriz autopartes partes piezas accesorios frenos embrague filtros lubricentro aceite motor", "SERVICIOS ESPECIALIZADOS AUTOMOTRICES": "taller mecanico mecanica automotriz desabolladura pintura auto lavado autos car wash alineacion", "NEUMATICOS Y BATERIAS": "neumaticos llantas ruedas gomas baterias bateria auto", "RECAUCHAJES Y VULCANIZACION": "vulca vulcanizacion vulcanizadora parche neumatico recauchaje pinchazo auto", "MINIMARKET": "minimarket almacen negocio barrio abarrotes despensa emporio provisiones comida abarrote de bebidas snacks", "TIENAS DE CONVENIENCIA": "tienda conveniencia ok market oxxo pronto upa 24 horas", "SUPERMERCADOS": "supermercado super mercado comida abarrotes", "BOTILLERIAS": "botilleria copete cerveza licoreria depósito alcohol licores vinos cervezas", "VINO Y LICORES": "vinos licores vineria destileria alcohol vino licor whisky pisco", "PANADERIAS": "panaderia pan amasanderia hallullas marraqueta comida", "PASTELERIAS": "pasteleria tortas kuchen dulces reposteria queque comida pasteles", "CINFITERIAS Y BOMBONERIAS": "confiteria bomboneria chocolates dulceria golosinas dulces confites", "HELADERIAS": "heladeria helados comida", "CARNICERIAS, FRIGORIFICOS": "carniceria carne carnes pollo polleria frigorifico comida vacuno cerdo", "PESCADERIAS (MARISCOS)": "pescaderia pescado mariscos comida marisqueria", "ROTISERIA (FIAMBRERIA)": "rotiseria fiambreria fiambres cecinas quesos comida embutidos", "FERIAS LIBRES Y MECADO DE ALIMENTACION": "feria verduleria verduras frutas fruteria mercado vega comida", "ALIMENTOS EN GENERAL": "alimentos comestibles granos frutos secos distribuidora comida alimento abarrotes legumbres especias", "COMIDAS PREPARADAS": "comida preparada colaciones almuerzos cocineria empanadas sushi delivery platos almuerzo colacion wok china peruana", "FASTO FOOD": "comida rapida fast food completos hamburguesas sandwich sangucheria papas fritas churrascos hot dog schop sanguches shawarma", "PIZZERIAS": "pizzeria pizza pizzas comida", "RESTAURANTES": "restaurante restoran restaurant picada comida cocina restorant almuerzos cena menu marisqueria parrilla", "CAFETERIAS Y SALONES DE TE": "cafeteria cafe cafes salon te coffee comida once desayunos", "BARES, PUBS Y FUENTES DE SODA": "bar pub schoperia fuente soda cerveceria bares schop tragos de", "KIOSKOS": "kiosko kiosco quiosco diarios dulces cigarros", "FARMACIAS": "farmacia remedios medicamentos drogueria salud", "OPTICAS": "optica lentes anteojos salud", "PERFUMERIAS": "perfumeria perfumes cosmeticos maquillaje belleza", "PELUQUERIAS Y SALONES DE BELLEZA": "peluqueria salon belleza uñas manicure estilista corte pelo cabello tintura unas pedicure", "PELUQUERIAS PARA CABALLEROS": "barberia barber barbero peluqueria hombres belleza corte hombre", "PELUQUERIAS PARA ANIMALES": "peluqueria canina mascotas grooming", "ANIMALES DOMESTICOS": "mascotas pet shop petshop alimento perros gatos", "CLINICAS VETERINARIAS": "veterinaria veterinario clinica mascotas", "LIBRERIAS": "libreria utiles escolares papeleria cuadernos libros", "FOTOCOPIAS": "fotocopias impresiones copias ciber", "IMPRENTAS": "imprenta impresion grafica", "JUGUETERIAS": "jugueteria juguetes juegos", "JOYERIAS Y RELOJERIAS": "joyeria relojeria joyas relojes bisuteria", "TIENDA DE ROPA PARA LA FAMILIA": "ropa tienda vestuario boutique de moda prendas poleras polerones camisas chaquetas parkas jeans americana usada outlet", "VESTUARIO PARA MUJERES": "ropa mujer dama boutique femenina vestuario damas moda blusas vestidos faldas polleras", "VESTUARIO PARA HOMBRES": "ropa hombre caballero vestuario hombres caballeros masculina camisas trajes ternos corbatas", "VESTUARIO PARA NINOS": "ropa niños infantil vestuario niño niña niñas kids", "VESTUARIO DEPORTIVO": "ropa deportiva deportes zapatillas sport sports deporte deportivo vestuario buzos calzas camisetas futbol", "TIENDA DE CALZADOS PARA LA FAMILIA": "zapateria zapatos calzado zapatillas calzados botas sandalias", "REPARADORA DE CALZADOS": "reparacion calzado zapatero remendon arreglo zapatos", "SASTRERIAS, COSTURERIAS Y REPARACION": "costureria modista arreglos ropa sastre vestuario confeccion bordados uniformes", "LAVANDERIAS Y TINTORERIAS": "lavanderia tintoreria lavaseco lavado ropa", "TIENDA DE ELECTRODOMESTICOS Y ELECTRONICOS": "electrodomesticos electronica televisores refrigeradores lavadoras electronico electrodomestico linea blanca cocinas microondas hornos", "TELEFONIA MOVIL": "celulares celular telefonos accesorios carcasas reparacion electronica tecnologia smartphone movil moviles fundas micas servicio tecnico", "EQUIPOS COMPUTACIONALES Y ACCESORIOS": "computacion computadores notebooks informatica impresoras electronica tecnologia computadoras pc laptop tablets teclados mouse tintas toner", "MATERIALES DE CONSTRUCCION": "materiales construccion cemento ladrillos arena aridos", "BARRACAS DE FIERRO Y MADERA": "barraca madera maderas fierro construccion", "PINTURAS": "pinturas pintura construccion esmalte latex", "VIDRIERIAS Y PAPELES MURALES": "vidrieria vidrios espejos hogar", "CERRAJERIA": "cerrajeria llaves copias cerrajero chapas cerraduras", "GASFITERIAS": "gasfiter gasfiteria plomeria construccion", "MUEBLERIAS": "muebleria muebles hogar", "ARREGLOS FLORALES": "floreria flores arreglos florales", "VIVEROS, CESPED Y JARDINES": "vivero plantas jardin jardineria", "GIMNASIOS E INSTIRUTOS DE CULTURA FISICA": "gimnasio gym crossfit", "COMBUSTIBLE": "bencinera servicentro gasolinera combustible bencina copec shell auto petroleo", "ESTACIONAMIENTOS DE AUTOMOVILES": "estacionamiento parking auto", "HOTELES": "hotel hostal", "RESIDENCIALES": "residencial pension", "DENTISTAS": "dentista odontologo salud dental", "CLINICAS DENTALES": "clinica dental salud dentista odontologia", "CENTROS MEDICOS": "centro medico consulta salud medica policlinico", "BICICLETAS Y RODADOS": "bicicletas bicicleteria bici bicicleta scooter patines", "ARTICULOS DE REGALO Y SOUVENIRS": "regalos souvenirs bazar regalo recuerdos", "ARTICULOS DE CUMPLEAÑOS Y BROMA": "cotillon cumpleaños fiestas globos disfraces", "TIENDA DE GENEROS Y TEXTILES": "generos telas textiles paqueteria", "CORDONERIAS Y PAQUETERIAS": "paqueteria merceria cordoneria botones hilos", "PLASTICOS": "plasticos desechables plastico bolsas envases", "MENAJE Y CRISTALERIAS": "menaje bazar loza hogar cocina ollas platos", "SALONES DE ESTETICA CORPORAL": "estetica depilacion spa belleza corporal", "TATUAJES Y PERFORACIONES DE PARTE DEL CUERPO": "tatuajes tattoo piercing tatuaje perforaciones", "INSTRUMENTOS MUSICALES": "instrumentos musica guitarras", "SERVICIOS COURIER": "courier envios encomiendas despacho", "MAQUINARIAS Y HERRAMIENTAS": "maquinaria maquinas industriales herramientas electricas", "ARTICULOS PARA DEPORTE Y CAMPING": "deporte deportes sport sports camping implementos deportivos", "VESTUARIO PARA GUGUAS": "vestuario ropa guagua guaguas bebe bebes recien nacido baby", "ROPA INTERIOR PARA MUJER": "vestuario ropa interior lenceria corseteria sosten calzones pijamas medias", "ROPA MATERNAL": "vestuario ropa maternal embarazada premama", "PANTALONES": "vestuario ropa pantalones jeans jean", "ARTICULOS PARA MUJER": "vestuario accesorios mujer carteras bisuteria pañuelos", "ARTICULOS PARA HOMBRES": "vestuario accesorios hombre billeteras cinturones corbatas", "TIENDA PARA NINOS Y GUAGUAS": "vestuario ropa niños guaguas bebe coches cunas infantil", "PELETERIAS": "vestuario pieles abrigos peleteria", "TIENDAS Y FABRICAS DE TEJIDOS": "vestuario tejidos sweaters chalecos lana tejido", "TIENDAS DE LANAS": "lanas lana tejer palillos crochet", "CARTERAS": "carteras bolsos mochilas billeteras marroquineria", "MALETERIAS": "maletas maleteria bolsos mochilas viaje", "PARAGUAS": "paraguas sombrillas", "PELUCAS Y POSTIZOS": "pelucas postizos extensiones cabello", "ARTICULOS DE CUERO": "cuero marroquineria talabarteria cinturones", "CALZADOS PARA HOMBRES": "calzado zapatos hombre zapateria", "CALZADOS PARA MUJER": "calzado zapatos mujer zapateria tacos", "CALZADOS PARA NINOS Y GUAGUAS": "calzado zapatos niños guaguas zapateria infantil", "ARTICULOS ELECTRONICOS": "electronico electronica electronicos tecnologia audifonos parlantes cargadores cables gadgets", "ARTICULOS, SISTEMAS ELECTRICOS Y ELECTRONICOS": "electronico electronica electrico electricos componentes electronicos cables alarmas", "REPARACION RADIO Y TELEVISION": "electronica servicio tecnico reparacion televisores tv radios", "ENTRETENIMIENTOS ELECTRONICOS PARQUE DIVERSIONES": "electronico videojuegos juegos flipper entretencion parque diversiones", "DISCOS Y CASSETTE": "discos musica vinilos cds", "VIDEO CLUBES": "videos peliculas arriendo", "MAQUINAS PARA OFICINAS": "maquinas oficina impresoras fotocopiadoras", "LAMPARAS": "lamparas iluminacion luces ampolletas focos", "SERVICIOS INTERNET": "internet ciber cibercafe wifi", "SERVICIOS TELECOMUNICACIONES": "telecomunicaciones telefonia recargas", "TV CABLE/SERV.INTERNET": "cable television internet", "TELEFONIA FIJA": "telefono fijo telefonia", "OTROS DEL RUBRO ALIMENTOS": "comida alimentos otros", "BANQUETEROS Y AFINES": "banqueteria banquetero eventos catering coctel", "RESTAURANTE DE HOTEL": "restaurante hotel", "BOITES Y CLUBES NOCTURNOS": "boite club nocturno discoteca night", "DISCOTHEQUES": "discoteca disco baile", "HOMEOPATIAS": "salud homeopatia naturista hierbas medicinas naturales", "ARTICULOS MEDICOS Y DENTALES": "salud insumos medicos dentales", "ARTICULOS ORTOPEDICOS": "salud ortopedia ortopedicos plantillas sillas de ruedas", "ORTOPEDISTAS": "salud ortopedista", "CLINICAS (MEDICAS)": "salud clinica", "MEDICOS": "salud medico doctor consulta", "KINESIOLOGOS": "salud kinesiologo kinesiologia", "PODOLOGISTAS": "salud podologia podologo pies", "PSICOLOGOS Y PSIQUIATRAS": "salud psicologo psiquiatra terapia", "LABORATORIOS CLINICOS": "salud examenes laboratorio", "LABORATORIOS MEDICOS Y DENTALES": "salud laboratorio dental", "RADIOLOGIA": "salud radiografia rayos ecografia", "HOSPITALES": "salud hospital", "PRACTICANTES Y ENFERMERAS": "salud enfermera practicante inyecciones", "OTROS DEL RUBRO SALUD": "salud otros", "CASAS DE REPOSO": "hogar de ancianos residencia adulto mayor", "SALONES DE BELLEZA Y COSMETOLOGIA": "belleza cosmetologia cosmetica estetica facial pestañas cejas uñas", "SALONES DE MASAJE": "belleza masajes masaje spa relajacion", "COMPRA VENTA DE AUTOS": "auto autos automotora compra venta usados", "IMPORTADORES Y DISTRIBUIDORES DE AUTOS": "auto automotora concesionario autos nuevos", "FINANCIAMIENTO AUTOMOTRIZ": "auto credito automotriz", "ARRIENDOS DE AUTOMOVILES": "auto arriendo autos rent a car", "RENT A CAR": "auto arriendo autos", "ARRIENDOS DE MOTOS": "moto motos arriendo", "COMPRA VENTA Y ARRIENDO DE MOTOS": "moto motos motocicletas venta", "REVISIONES TECNICAS": "auto revision tecnica planta", "ESCUELAS DE CONDUCTORES": "auto escuela de conductores licencia manejo", "GARAJES": "auto garaje", "SERVICIO DE REMOLQUE": "auto grua remolque", "RADIOS TAXIS Y LIMUSINAS": "taxi radio transporte", "BUSES": "buses bus pasajes transporte", "MUDANZAS Y FLETES": "mudanza fletes flete transporte", "OTROS DE TRANSPORTE NO CLASIFICADO": "transporte otros", "FERRETERIAS VENTA EMPRESA": "ferreteria empresa construccion", "BARRACAS DE FIERRO": "construccion barraca fierro", "BALDOSAS Y PISO": "construccion ceramica ceramicas porcelanato pisos baldosas", "SANITARIOS": "construccion sanitarios", "SANITARIOS Y ARTICULOS PARA EL BANO": "construccion baño sanitarios griferia", "INSTALACIONES ELECTRICAS": "construccion electricista instalaciones electricas", "INSTALACIONES SANITARIAS": "construccion gasfiter instalaciones sanitarias", "PERFILES DE ALUMINIO": "construccion aluminio ventanas perfiles", "PERSIANAS": "hogar persianas cortinas roller", "PERSIANAS Y VENTANAS": "hogar persianas ventanas", "CORTINAS Y TAPICES": "hogar cortinas tapices tapiceria", "ALFOMBRAS": "hogar alfombras", "PAPELES MURALES": "hogar papel mural", "CRISTALERIAS": "hogar cristaleria vidrios copas", "ARTICULOS PARA COCINA": "hogar cocina ollas utensilios", "MUEBLES Y ARTICULOS DE DORMITORIO": "hogar camas colchones dormitorio", "MUBELES DE COCINA": "hogar muebles cocina", "MUEBLES DE MIMBRE": "hogar mimbre", "MUEBLES DE TERRAZA Y MIMBRE": "hogar terraza jardin muebles", "MUEBLES PARA OFICINA": "oficina muebles sillas escritorios", "ROPA DE CAMA": "hogar sabanas plumones frazadas cubrecamas", "SABANAS Y TOALLAS": "hogar sabanas toallas", "OTROS DEL RUBRO PARA EL HOGAR": "hogar otros", "AIRE ACONDICIONADO Y VENTILACION": "hogar climatizacion aire acondicionado ventiladores calefaccion", "PISCINAS": "piscinas", "TIENDA DE ARTICULOS PARA PISCINA": "piscina cloro", "RIEGO DE JARDINES": "jardin riego", "REJAS METALICAS": "rejas metalicas soldadura herreria", "GALPONES METALICOS": "galpones estructuras metalicas", "IMPERMEABILIZACIONES": "impermeabilizacion techos", "FUMIGACION Y DESINFECCION": "fumigacion control de plagas desinfeccion", "SERVICIOS DE ASEO Y MANTENCION": "aseo limpieza mantencion", "LIMPIEZA DE ALFOMBRAS Y TAPICES": "limpieza alfombras", "SERVICIOS DECORACION DE INTERIORES": "decoracion interiores", "MAQUINAS DE COSER Y/O TEJER": "maquinas de coser costura", "CONSTRUCTORAS": "construccion constructora", "SERVICIOS CONTRATISTAS MENORES": "maestro contratista", "OTROS CONTRATISTAS": "contratista", "ABONOS E INSECTICIDAS": "abonos insecticidas fertilizantes", "ARTICULOS PARA MATRIMONIO, BAUTIZO, COMUNIONES": "matrimonio bautizo novias comunion", "ARTESANIAS": "artesania artesanal", "ANTIGUEDADES": "antiguedades", "GALERIAS DE ARTE Y ARTICULOS DE ARTE": "arte pinturas cuadros", "TIENDAS DE ARTE Y REVELADOS": "fotografia revelado fotos", "POSTERS": "posters afiches cuadros", "REVISTAS PERIODICOS Y SUSCRIPCIONES": "revistas diarios", "EDITORIALES": "libros editorial", "ARTES, GRAFICAS E IMPRENTA": "imprenta grafica diseño", "ARMERIAS": "armeria caza pesca", "ARTICULOS PARA CAMPING": "camping carpas", "OTROS DE DEPORTES NO CLASIFICADO": "deporte otros", "SERVICIOS VETERINARIOS": "veterinario mascotas", "TIENDAS POR DEPARTAMENTO": "tienda por departamento multitienda", "GRANDES TIENDAS": "multitienda", "OTROS DEL RUBRO ESPECIALIDADES": "otros especialidades", "OTROS DEL RUBRO ENTRETENIMIENTO": "entretencion otros", "ABOGADOS": "abogado estudio juridico", "NOTARIAS": "notaria notario", "SERVICIOS DE CONTABILIDAD Y AUDITORIA": "contador contabilidad", "CASAS DE CAMBIO": "cambio dolares divisas", "CORREDORES DE PROPIEDADES": "corredora propiedades arriendo", "INMOBILIARIAS": "inmobiliaria departamentos", "AGENCIA DE EMPLO": "empleos trabajo", "SERVICIO DE SEGURIDAD": "seguridad guardias", "ESCUELAS DE IDIOMAS": "idiomas ingles", "PREUNIVERSITARIOS": "preu preuniversitario", "JARDINES INFANTILES": "jardin infantil", "SALAS CUNAS": "sala cuna", "ACADEMIAS DE MUSICA Y DANZA": "academia baile danza musica", "CINES": "cine", "TEATROS": "teatro", "CENTROS DE EVENTOS": "eventos salon", "APART HOTEL": "apart hotel", "MOTELES": "motel", "OTROS SERVICIOS DEL RUBRO SERVICIOS": "servicios otros", "OTROS PROFESIONALES": "profesionales otros", "FUNERARIAS": "funeraria", "APUESTAS Y JUEGOS DE AZAR": "apuestas loteria", "CASINOS DE JUEGOS": "casino"}, "COM": ["FERRETERIAS", "REPUESTOS Y ACCESORIOS", "MINIMARKET", "BOTILLERIAS", "PANADERIAS", "PASTELERIAS", "FASTO FOOD", "RESTAURANTES", "COMIDAS PREPARADAS", "CAFETERIAS Y SALONES DE TE", "PELUQUERIAS Y SALONES DE BELLEZA", "VESTUARIO PARA MUJERES", "TIENDA DE ROPA PARA LA FAMILIA", "LIBRERIAS", "FARMACIAS", "TELEFONIA MOVIL", "ANIMALES DOMESTICOS", "CARNICERIAS, FRIGORIFICOS", "FERIAS LIBRES Y MECADO DE ALIMENTACION", "SERVICIOS ESPECIALIZADOS AUTOMOTRICES", "KIOSKOS", "OPTICAS", "JUGUETERIAS", "ARTICULOS DE REGALO Y SOUVENIRS"]};
 const COM=new Set(COMA);
 const FIJOS=["TIPO DE VISITAS","COMUNA","CIUDAD","REGION","TIPO LUGAR COMERCIO"];
 const DEF={"TIPO DE VISITAS":"BARRIDO","COMUNA":"SANTIAGO CENTRO","CIUDAD":"SANTIAGO","REGION":"XIII REGION METROPOLITANA","TIPO LUGAR COMERCIO":"LOCAL","RE IMPLEMENTADO":"NO"};
 const QTY=["ABIERTO / CERRADO","ADHESIVO ACCESO","FLANGE TRANSBANK","STOPPER CAJA","COLGANTE","FOLLETO"];
 const SECS=[
  [["RE IMPLEMENTADO","one"],["RUT COMERCIO","txt","text","76.123.456-7 (puntos y guion se ponen solos)"],["CODIGO DE COMERCIO","txt","numeric","52989561 (el 5970 inicial se quita solo)"],["RAZÓN SOCIAL","txt"],["NOMBRE DE FANTASIA","txt"],["RUBRO TBK","rubro"],["PRODUCTO TBK","many"]],
- [["TIPO DE VISITAS","one"],["FECHA DE VISITA","date"],["__DIR","dir"],["__GPS","gps"],["NOMBRE DE CALLE","txt"],["NUMERACION DE CALLE","txt","numeric"],["Nº LOCAL","txt"],["COMUNA","one"],["CIUDAD","one"],["REGION","one"],["TIPO LUGAR COMERCIO","one"],["CLASIFICACIÓN QUIEN RECIBE AL TRADER","one"],["__PASTE","paste"],["CLASIFICACIÓN DEL CONTACTO ENTREGADO","one"],["NOMBRE DEL CONTACTO","txt"],["CELULAR DEL CONTACTO","txt","tel","+56 9 ..."],["MAIL DEL CONTACTO","txt","email"]],
+ [["CLASIFICACIÓN QUIEN RECIBE AL TRADER","one"],["__PASTE","paste"],["CLASIFICACIÓN DEL CONTACTO ENTREGADO","one"],["NOMBRE DEL CONTACTO","txt"],["CELULAR DEL CONTACTO","txt","tel","+56 9 ..."],["MAIL DEL CONTACTO","txt","email"],["TIPO DE VISITAS","one"],["FECHA DE VISITA","date"],["__DIR","dir"],["__GPS","gps"],["NOMBRE DE CALLE","txt"],["NUMERACION DE CALLE","txt","numeric"],["Nº LOCAL","txt"],["COMUNA","one"],["CIUDAD","one"],["REGION","one"],["TIPO LUGAR COMERCIO","one"]],
  [["IMPLEMENTACION DE POP","one"],["MOTIVO DE NO IMPLEMENTACION","one"],["__QTY","qty"],["CAPACITACIÓN","one"],["COMPETENCIA","many"],["GESTION POST VENTA","many"],["MATERIAL POP GRANDE","one"],["OBSERVACION DE LA GESTION","area"]]
 ];
 
@@ -247,12 +302,22 @@ const SOC=/\b(SPA|S\.?P\.?A\.?|LTDA\.?|LIMITADA|EIRL|E\.I\.R\.L\.?|S\.?A\.?)\s*$
 function fmtRut(c){c=c.replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<8)return"";const b=c.slice(0,-1),dv=c.slice(-1);return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+dv}
 function cleanL(l){let w=l.split(" ");while(w.length>1&&/^[^A-Za-zÁÉÍÓÚÑ0-9]+\w?$|^[a-z]$|^[^A-Za-zÁÉÍÓÚÑ0-9]$/.test(w[w.length-1]))w.pop();while(w.length>1&&/^[^A-Za-zÁÉÍÓÚÑ0-9]+\w?$|^[a-z0-9]$/.test(w[0]))w.shift();return w.join(" ").replace(/[“”"!|_\/\\]+$/,"").trim()}
 function splitDir(s){const m=s.match(/^(.*?[A-Za-zÁÉÍÓÚÑáéíóúñ.'])\s+(?:N[°ºo]?\.?\s*)?(\d{1,5})\b(.*)$/);if(!m)return{calle:s.trim(),numero:"",local:""};const lo=m[3].match(/\b(LOCAL|LOC|OF(?:ICINA)?|DEPTO|DPTO|L)\.?\s*([A-Z0-9-]+)/i);return{calle:m[1].replace(/[,#]+$/,"").trim(),numero:m[2],local:lo?lo[2]:""}}
+function buscarRut(lines){
+ /* 1) lo que viene después de "RUT": con o sin puntos, con o sin guion */
+ for(const l of lines){const m=l.match(/\bR\.?\s?U\.?\s?T\.?\b\s*(?:N[°ºo]\.?\s*)?[:.\-]?\s*(\d{1,2}(?:[.,\s]?\d{3}){2}\s?(?:-\s?)?[\dkK])(?![\d])/i);
+  if(m){const c=m[1].replace(/[^0-9kK]/g,"");if(c.length>=8&&c.length<=9)return[m[0],m[1]]}}
+ /* 2) con guion, con o sin puntos */
+ for(const l of lines){const m=l.match(/(?<![\d.])(\d{1,2}[.,]?\d{3}[.,]?\d{3}\s?-\s?[\dkK])(?![\d])/);if(m&&!/\$/.test(l))return[m[1],m[1]]}
+ /* 3) solo el número (8 o 9 caracteres) que pase el dígito verificador */
+ for(const l of lines){if(/\$|\d{2}[\/:]\d{2}|597\d{5}/.test(l))continue;const m=l.match(/(?<![\d.])(\d{7,8}[\dkK])(?![\d])/);if(m&&rutOk(m[1]))return[m[1],m[1]]}
+ return null;
+}
 function parseVoucher(text){
  const out={nombre_fantasia:"",razon_social:"",rut:"",codigo_comercio:"",calle:"",numero:"",local:"",comuna:"",rubro:""};
  const fixNum=s=>s.replace(/(?<=\d)[Oo](?=\d)|(?<=\d)[Oo]\b|\b[Oo](?=\d)/g,"0").replace(/(?<=\d)[lI|](?=\d)/g,"1");
  const lines=String(text||"").split(/\r?\n/).map(l=>cleanL(fixNum(l.replace(/\s+/g," ").trim()))).filter(l=>l.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/g,"").length>=2);
  const all=lines.join("\n");
- const rm=all.match(/\b(\d{1,2}[.,]?\d{3}[.,]?\d{3}\s?-\s?[\dkK])\b/);if(rm)out.rut=fmtRut(rm[1]);
+ const rm=buscarRut(lines);if(rm)out.rut=fmtRut(rm[1]);
  const joined=lines.map(l=>l.replace(/(\d)[\s.-]+(?=\d)/g,"$1")).join("\n");
  const cm=joined.match(/597\d{9}/)||joined.match(/COMERCIO\D{0,6}(\d{8,12})/i);if(cm)out.codigo_comercio=cm[1]||cm[0];
  /* formato Transbank: TARJETA DE ... / nombre / razón social / dirección (1-2 líneas) / comuna / RUT */
@@ -334,18 +399,25 @@ const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const STOP=new Set("de y e para la el los las del en a por con tienda tiendas venta otros articulos servicios rubro".split(" "));
 const stem=w=>w.length>4&&w.endsWith("es")?w.slice(0,-2):(w.length>3&&w.endsWith("s")?w.slice(0,-1):w);
 const toks=s=>norm(s).split(" ").filter(w=>w&&!STOP.has(w)).map(stem);
-const ws=(q,t)=>q===t?1:(q.length>=4&&t.length>=4&&(t.startsWith(q)||q.startsWith(t))?.8:0);
+const ws=(q,t)=>{if(q===t)return 1;if(q.length>=2&&t.startsWith(q))return q.length>=4?.85:.7;if(t.length>=4&&q.length>=5&&q.startsWith(t))return .8;
+ if(q.length>=4&&t.length>=4&&Math.abs(q.length-t.length)<=3){const s=1-lev(q,t)/Math.max(q.length,t.length);if(s>=.75)return s*.8}return 0};
+/* palabra común → rubro que se usa más seguido (va primero) */
+const PREF={herramienta:"FERRETERIAS",ferreteria:"FERRETERIAS",ropa:"TIENDA DE ROPA PARA LA FAMILIA",vestuario:"TIENDA DE ROPA PARA LA FAMILIA",zapato:"TIENDA DE CALZADOS PARA LA FAMILIA",zapatilla:"TIENDA DE CALZADOS PARA LA FAMILIA",calzado:"TIENDA DE CALZADOS PARA LA FAMILIA",una:"PELUQUERIAS Y SALONES DE BELLEZA",mascota:"ANIMALES DOMESTICOS",bazar:"ARTICULOS DE REGALO Y SOUVENIRS",regalo:"ARTICULOS DE REGALO Y SOUVENIRS",electronica:"ARTICULOS ELECTRONICOS",electronico:"ARTICULOS ELECTRONICOS",celular:"TELEFONIA MOVIL",almacen:"MINIMARKET",abarrote:"MINIMARKET",comida:"COMIDAS PREPARADAS",auto:"REPUESTOS Y ACCESORIOS",belleza:"PELUQUERIAS Y SALONES DE BELLEZA",salud:"FARMACIAS",construccion:"MATERIALES DE CONSTRUCCION",hogar:"OTROS DEL RUBRO PARA EL HOGAR",libro:"LIBRERIAS",dulce:"CINFITERIAS Y BOMBONERIAS",fruta:"FERIAS LIBRES Y MECADO DE ALIMENTACION",verdura:"FERIAS LIBRES Y MECADO DE ALIMENTACION"};
 let IDX=[];
-function buildIdx(){IDX=(CFG.q["RUBRO TBK"]?.o||[]).map(r=>({r,n:toks(r),y:toks(SIN[r]||""),t:norm(SIN[r]||"")}))}
+function buildIdx(){IDX=(CFG.q["RUBRO TBK"]?.o||[]).map(r=>({r,n:[...new Set(toks(r))],y:[...new Set(toks(SIN[r]||""))],t:norm(SIN[r]||"")}))}
+/* devuelve TODOS los rubros que coinciden, ordenados del más parecido al menos */
 function buscar(query){
  const qn=norm(query);if(!qn)return[];
  const opts=CFG.q["RUBRO TBK"]?.o||[];
- if(learned[qn]&&opts.includes(learned[qn]))return[{r:learned[qn],s:99}];
- const qt=toks(query);
- return IDX.map(({r,n,y,t})=>{let s=0;for(const q of qt){let b=0;for(const x of n)b=Math.max(b,ws(q,x)*1.2);for(const x of y)b=Math.max(b,ws(q,x));s+=b}
-  if(qt.length>1&&t.includes(qn))s+=1.5;if(norm(r)===qn)s+=3;return{r,s:s/Math.max(1,qt.length)+(s>0&&COM.has(r)?.3:0)}})
- .filter(x=>x.s>.3).sort((a,b)=>b.s-a.s).slice(0,3);
+ const qt=toks(query).filter(w=>w.length>=2);if(!qt.length)return[];
+ const res=IDX.map(({r,n,y,t})=>{let s=0,hit=0;for(const q of qt){let b=0;for(const x of n)b=Math.max(b,ws(q,x)*1.25);for(const x of y)b=Math.max(b,ws(q,x));s+=b;if(b>0)hit++}
+  s=s/qt.length;if(hit<qt.length)s*=.6;if(qt.length>1&&(t.includes(qn)||norm(r).includes(qn)))s+=.5;if(norm(r)===qn)s+=1;if(s>0&&COM.has(r))s+=.08;if(s>0&&qt.some(q=>PREF[q]===r))s+=.35;return{r,s}})
+  .filter(x=>x.s>=.45).sort((a,b)=>b.s-a.s||a.r.localeCompare(b.r));
+ if(learned[qn]&&opts.includes(learned[qn])){const i=res.findIndex(x=>x.r===learned[qn]);if(i>=0)res.splice(i,1);res.unshift({r:learned[qn],s:99})}
+ return res;
 }
+/* elige solo si hay un ganador claro */
+function autoRubro(query){const r=buscar(query);if(!r.length)return null;if(r[0].s===99)return r[0].r;if(r[0].s>=.9&&(r.length===1||r[0].s-r[1].s>=.15))return r[0].r;return null}
 
 /* ---------- render ---------- */
 const reg={};
@@ -389,7 +461,7 @@ function field(def){
   if(UPK.has(k)){inp.classList.add("up");inp.setAttribute("autocapitalize","characters");inp.addEventListener("blur",()=>{const u=k==="RUT COMERCIO"?inp.value:up(inp.value);if(u!==inp.value)inp.value=u})}
   inp.value=S.v[k]||"";
   inp.addEventListener("input",()=>{S.v[k]=UPK.has(k)&&k!=="RUT COMERCIO"?up(inp.value):inp.value;S.auto=S.auto.filter(x=>x!==k);inp.classList.remove("auto");sync(true)});
-  if(k==="NOMBRE DE FANTASIA")inp.addEventListener("change",()=>{if(!S.v["RUBRO TBK"]&&inp.value){const r=buscar(inp.value);if(r.length){S.rq=inp.value;S.v["RUBRO TBK"]=r[0].r;renderRubro();sync()}}});
+  if(k==="NOMBRE DE FANTASIA")inp.addEventListener("change",()=>{if(!S.v["RUBRO TBK"]&&inp.value){const r=autoRubro(inp.value);if(r){S.rq=inp.value;S.v["RUBRO TBK"]=r;renderRubro();sync()}}});
   box.append(inp);
   if(k==="CODIGO DE COMERCIO"){
    const fc=()=>{const f=codFmt(inp.value);if(f!==inp.value){inp.value=f;S.v[k]=f;sync(true)}};
@@ -404,6 +476,7 @@ function field(def){
   if(k==="RUT COMERCIO")box.append(el("p",{class:"hint warn",id:"rutw",hidden:true,text:"El dígito verificador no calza: revisa el RUT."}));
   if(k==="NUMERACION DE CALLE")box.append(el("div",{class:"rnums",id:"rnums",hidden:true}),el("p",{class:"hint",id:"enruta",hidden:true,style:"color:var(--mintk);font-weight:700"}));
   if(k==="NOMBRE DE CALLE"){box.append(el("div",{class:"cauto",id:"cauto",hidden:true}),el("div",{class:"csug",id:"csug",hidden:true}));inp.addEventListener("blur",()=>setTimeout(()=>{$("cauto").hidden=true;renderSugCalle()},120));inp.addEventListener("input",renderAuto);inp.addEventListener("focus",renderAuto)}
+  if(k==="NOMBRE DE CALLE"||k==="NUMERACION DE CALLE")inp.addEventListener("input",comunaAuto);
   reg[k]=inp;return box}
  if(kind==="one"||kind==="many"){
   box.append(el("div",{class:"lb"},lbl,req));
@@ -412,15 +485,16 @@ function field(def){
    c.append(el("button",{type:"button",class:"chip","data-k":k,"data-o":o,"aria-pressed":"false",text:/^[A-Z0-9 ()\-.,/ÁÉÍÓÚÑº]+$/.test(o)&&o.length>3?nice(o):o,onclick:()=>{
     if(kind==="one")S.v[k]=S.v[k]===o?"":o;
     else{const a=new Set(S.v[k]||[]);a.has(o)?a.delete(o):a.add(o);S.v[k]=[...a]}
-    if(FIJOS.includes(k)){fijos[k]=S.v[k];ls.set("fijos",fijos)}
+    if(k==="COMUNA"){S.comunaMan=true;const st=$("comst");if(st){st.hidden=false;st.textContent="Comuna elegida a mano."}}
+    else if(FIJOS.includes(k)){fijos[k]=S.v[k];ls.set("fijos",fijos)}
     sync()}}))}
-  box.append(c);return box}
+  box.append(c);if(k==="COMUNA")box.append(el("p",{class:"hint",id:"comst",hidden:true,"aria-live":"polite"}));return box}
  if(kind==="rubro"){
   box.classList.add("rb");
   box.append(el("label",{for:"rq"},"Rubro: ¿qué vende el local?",req));
   const inp=el("input",{id:"rq",type:"text",placeholder:"herramientas, repuestos de auto, uñas…",autocomplete:"off"});
   inp.value=S.rq||"";
-  inp.addEventListener("input",()=>{S.rq=inp.value;const r=buscar(inp.value);S.v["RUBRO TBK"]=r[0]?.r||"";renderRubro();sync(true)});
+  inp.addEventListener("input",()=>{S.rq=inp.value;rVer=12;S.v["RUBRO TBK"]=autoRubro(inp.value)||"";renderRubro();sync(true)});
   box.append(inp,el("div",{class:"sel",id:"rsel"}),el("div",{class:"alts",id:"ralts"}),
    el("div",{class:"row",style:"margin-top:8px"},
     el("button",{type:"button",class:"btn",id:"rai",hidden:!hasSample,text:"Preguntar a Claude",onclick:rubroIA}),
@@ -431,7 +505,51 @@ function field(def){
 function setFecha(v){S.v["FECHA DE VISITA"]=v;fijos.fecha={v,on:hoy()};ls.set("fijos",fijos);if(reg["FECHA DE VISITA"])reg["FECHA DE VISITA"].value=v;sync()}
 function rutFmt(v){const c=String(v||"").replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<2)return c;const b=c.slice(0,-1).replace(/^0+/,"");return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+c.slice(-1)}
 function codFmt(v){const d=String(v||"").replace(/\D/g,"");return d.length>=10&&d.startsWith("5970")?d.slice(4):d}
-function putField(k,v){v=String(v||"").trim();if(k==="CODIGO DE COMERCIO")v=codFmt(v);else if(k==="RUT COMERCIO")v=rutFmt(v);else if(UPK.has(k))v=up(v);if(!v||!CFG.q[k])return 0;S.v[k]=v;if(!S.auto.includes(k))S.auto.push(k);if(reg[k]){reg[k].value=v;reg[k].classList.add("auto")}return 1}
+/* ---------- comuna según la dirección del local ---------- */
+const normCom=s=>norm(s).replace(/^(comuna|municipalidad|municipio)\s+de\s+/,"").replace(/\b(centro|ciudad)\b/g,"").replace(/\s+/g," ").trim();
+function opcionComuna(nombre){
+ const q=CFG.q["COMUNA"];if(!q||!nombre)return null;const n=normCom(nombre);if(!n)return null;
+ const otra=q.o.find(o=>/^otr[ao]s?$/.test(normCom(o)))||null;
+ let best=null,bs=0;
+ for(const o of q.o){if(o===otra)continue;const m=normCom(o);if(!m)continue;
+  const s=m===n?1:1-lev(m,n)/Math.max(m.length,n.length);if(s>bs){bs=s;best=o}}
+ return bs>=.85?best:otra;
+}
+const comCache=ls.get("comunas",{});let comT=0,comSeq=0;
+function setComuna(op,origen,nombre){
+ if(!op||S.comunaMan)return;
+ const cambio=S.v["COMUNA"]!==op;S.v["COMUNA"]=op;if(!S.auto.includes("COMUNA"))S.auto.push("COMUNA");
+ const st=$("comst");if(st){st.hidden=false;st.textContent="Comuna según "+origen+": "+nombre+(normCom(op)===normCom(nombre)?"":" → "+nice(op)+(/^otr/i.test(op)?" (no está en el formulario)":""))}
+ if(cambio)sync();
+}
+function comunaAuto(){clearTimeout(comT);comT=setTimeout(comunaBuscar,700)}
+async function comunaBuscar(){
+ if(S.comunaMan||!CFG.q["COMUNA"])return;
+ const calle=String(S.v["NOMBRE DE CALLE"]||"").trim(),num=numDe(S.v["NUMERACION DE CALLE"]);
+ if(!calle||!num)return;
+ /* 1) la hoja de ruta trae la comuna */
+ const h=enRuta(calle,num,S.v["Nº LOCAL"]);
+ if(h&&h.it.comuna){setComuna(opcionComuna(h.it.comuna),"la hoja de ruta",tit(h.it.comuna));return}
+ /* 2) búsqueda de la dirección en el mapa */
+ const key=norm(calle)+"|"+num,seq=++comSeq;
+ let c=comCache[key];
+ if(!c){
+  const st=$("comst");if(st){st.hidden=false;st.textContent="Buscando la comuna de "+calle+" "+num+"…"}
+  try{
+   const u="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&countrycodes=cl&accept-language=es&viewbox=-71.0,-33.25,-70.4,-33.75&bounded=1&street="+encodeURIComponent(num+" "+calle)+"&state="+encodeURIComponent("Región Metropolitana de Santiago");
+   const r=await (await fetch(u)).json();
+   const a=(r&&r[0]&&r[0].address)||null;
+   if(a){const cands=[a.city,a.town,a.municipality,a.village,a.city_district,a.suburb].filter(Boolean);
+    let pick=cands.find(x=>{const o=opcionComuna(x);return o&&!/^otr/i.test(o)})||cands[0]||"";
+    if(pick){c=pick;comCache[key]=c;ls.set("comunas",comCache)}}
+  }catch(e){}
+  if(seq!==comSeq)return;
+  if(!c){if(S.auto.includes("COMUNA")){S.v["COMUNA"]=fijos["COMUNA"]||DEF["COMUNA"]||"";S.auto=S.auto.filter(x=>x!=="COMUNA");sync()}
+   const st=$("comst");if(st){st.hidden=false;st.textContent="No pude ubicar la comuna de esta dirección (sin conexión o dirección no encontrada). Quedó la de siempre: revísala."}return}
+ }
+ setComuna(opcionComuna(c),"la dirección",tit(c));
+}
+function putField(k,v){v=String(v||"").trim();if(k==="CODIGO DE COMERCIO")v=codFmt(v);else if(k==="RUT COMERCIO")v=rutFmt(v);else if(UPK.has(k))v=up(v);if(!v||!CFG.q[k])return 0;S.v[k]=v;if(!S.auto.includes(k))S.auto.push(k);if(reg[k]){reg[k].value=v;reg[k].classList.add("auto")}if(k==="NOMBRE DE CALLE"||k==="NUMERACION DE CALLE")comunaAuto();return 1}
 function aplicarContacto(txt){
  const st=$("pcst");if(!txt.trim()){st.textContent="Copia el nombre y el número desde WhatsApp y pégalos aquí: se reparten solos en los campos de abajo.";return}
  const r=parseContacto(txt),got=[];
@@ -466,7 +584,7 @@ function usarDir(ok){
  const K=[["NOMBRE DE CALLE","calle"],["NUMERACION DE CALLE","numero"],["Nº LOCAL","local"]];
  if(ok){for(const[k,p]of K)if(d[p])putField(k,d[p]);
   const sg=d.calle?sugCalle(d.calle):[];if(sg[0]&&sg[0].s>=.7)putField("NOMBRE DE CALLE",sg[0].c);
-  const com=norm(d.comuna);if(com&&CFG.q["COMUNA"])S.v["COMUNA"]=/^santiago( centro)?$/.test(com)?"SANTIAGO CENTRO":"OTRA";}
+  comunaAuto();}
  else{const sg0=d.calle?sugCalle(d.calle):[];if(sg0[0]&&S.v["NOMBRE DE CALLE"]===up(sg0[0].c)&&sg0[0].s>=.7){S.v["NOMBRE DE CALLE"]="";if(reg["NOMBRE DE CALLE"])reg["NOMBRE DE CALLE"].value=""}
   for(const[k,p]of K)if(S.v[k]&&S.v[k]===up(d[p])){S.v[k]="";if(reg[k]){reg[k].value="";reg[k].classList.remove("auto")}S.auto=S.auto.filter(x=>x!==k)}
   setTimeout(()=>reg["NOMBRE DE CALLE"]?.focus(),50);}
@@ -487,14 +605,14 @@ async function usarGPS(){
   putField("NOMBRE DE CALLE",a.road);
   if(a.house_number)putField("NUMERACION DE CALLE",String(a.house_number).split(/[;,]/)[0]);
   else{S.v["NUMERACION DE CALLE"]="";if(reg["NUMERACION DE CALLE"]){reg["NUMERACION DE CALLE"].value="";setTimeout(()=>reg["NUMERACION DE CALLE"].focus(),50)}}
-  const com=norm(a.city||a.town||a.municipality||a.village||"");
-  if(com&&CFG.q["COMUNA"])S.v["COMUNA"]=/^santiago( centro)?$/.test(com)?"SANTIAGO CENTRO":"OTRA";
+  {const cands=[a.city,a.town,a.municipality,a.village,a.city_district,a.suburb].filter(Boolean);const pick=cands.find(x=>{const o=opcionComuna(x);return o&&!/^otr/i.test(o)})||cands[0];
+   if(pick){clearTimeout(comT);if(a.house_number)comCache[norm(a.road)+"|"+numDe(a.house_number)]=pick;setComuna(opcionComuna(pick),"tu ubicación",tit(pick))}}
   if(S.vdir&&S.dirOk==null)S.dirOk=false;
   renderDir();sync();
   say((a.house_number?"Listo":"Listo, pero sin número: escríbelo mirando la patente")+". Precisión ±"+Math.round(ac)+" m: revisa el número con la patente del local.");
  }catch(e){say("Sin conexión para buscar la dirección. Escríbela a mano.")}
 }
-const VST="Saca la foto recta y con luz: se llenan RUT, código, nombre, rubro y dirección.";
+const VST="Saca la foto recta, cerca y con luz. Después copia su texto y pégalo en \"Pegar texto del voucher\".";
 let pend=ls.get("pend",[]);
 let callesAp=ls.get("calles",[]);
 function sugCalle(v){return sugerirCalle(v,callesAp)}
@@ -537,18 +655,20 @@ function renderPend(){
  const c=$("pchip");c.hidden=!pend.length;c.textContent=pend.length+(pend.length===1?" pendiente":" pendientes");
  for(const p of pend){
   let armedDel=0;
-  const del=el("button",{type:"button",class:"btn",text:"Borrar",onclick:()=>{if(!armedDel){armedDel=1;del.textContent="¿Seguro?";setTimeout(()=>{armedDel=0;del.textContent="Borrar"},3000);return}pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);renderPend()}});
+  const del=el("button",{type:"button",class:"btn",text:"Borrar",onclick:()=>{if(!armedDel){armedDel=1;del.textContent="¿Seguro?";setTimeout(()=>{armedDel=0;del.textContent="Borrar"},3000);return}pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);const m=desmarcar(p.mk);renderPend();toast("Pendiente borrada"+(m?"; "+m:"")+".")}});
   ul.append(el("li",{class:"pi"},
-   el("div",{text:nombreDe(p.S)+" · visita del "+largo(p.S.v["FECHA DE VISITA"]||hoy())}),
+   el("div",{class:"htop"},el("b",{text:nombreDe(p.S)})),
+   lineaDir(dirDe(p.S),"visita del "+largo(p.S.v["FECHA DE VISITA"]||hoy())),
    el("div",{class:"acts"},
-    el("a",{class:"btn pri",href:link(p.S),target:"_blank",rel:"noopener",text:"Abrir formulario",onclick:()=>{pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);addHist(nombreDe(p.S),link(p.S));renderPend()}}),
-    el("button",{type:"button",class:"btn",text:"Editar",onclick:()=>{pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);S=p.S;render();renderPend();scrollTo({top:0});toast("Editando "+nombreDe(S))}}),
+    el("a",{class:"btn pri",href:link(p.S),target:"_blank",rel:"noopener",text:"Abrir formulario",onclick:()=>esperarEnvio({kind:"p",pid:p.id,n:nombreDe(p.S),dir:dirDe(p.S)})}),
+    el("button",{type:"button",class:"btn",text:"Editar",onclick:()=>antesDeCambiar(()=>{const q=pend.find(x=>x.id===p.id);if(!q)return;pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);desmarcar(q.mk);S=q.S;render();renderPend();tab("V");scrollTo({top:0});toast("Editando "+nombreDe(S))})}),
     del)));
  }
 }
 function guardarPendiente(msg){
- aprenderCalle(S.v["NOMBRE DE CALLE"]);marcarDesdeVisita();
- pend.unshift({id:Date.now(),S:JSON.parse(JSON.stringify(S))});ls.set("pend",pend);
+ limpiarFotos();
+ aprenderCalle(S.v["NOMBRE DE CALLE"]);const mk=marcarDesdeVisita();
+ pend.unshift({id:Date.now(),S:JSON.parse(JSON.stringify(S)),mk});ls.set("pend",pend);
  S=blank();$("vph").textContent="Sin foto";$("vst").textContent=VST;$("vpt").value="";$("vpbox").hidden=true;render();renderPend();scrollTo({top:0});
  toast(msg||"Guardada como pendiente. Ya puedes registrar el siguiente local.");
 }
@@ -559,7 +679,7 @@ function prepVoucher(txt){
   let o=ls_.join(" ");
   o=o.replace(/\s*(VENTA\s*-?\s*COPIA\s+(?:CLIENTE|COMERCIO))\s*/i,"\n$1\n")
    .replace(/\s*(TARJETA\s+DE\s+(?:D[EÉ]BITO|CR[EÉ]DITO|PREPAGO))\s*/i,"\n$1\n")
-   .replace(/\s*(RUT\s*:?\s*[\d.]{7,12}\s*-\s*[\dkK])\s*/i,"\n$1\n")
+   .replace(/\s*(RUT\s*:?\s*[\d.]{7,12}(?:\s*-\s*)?[\dkK])(?![\d])\s*/i,"\n$1\n")
    .replace(/\s*(VALIDO\s+COMO)/i,"\n$1");
   const p=o.split("\n");const ti=p.findIndex(l=>/^TARJETA\s+DE/i.test(l));
   if(ti>=0&&p[ti+1]&&!/^RUT/i.test(p[ti+1])){
@@ -584,7 +704,7 @@ function aplicarVoucher(r){
  n+=putField("CODIGO DE COMERCIO",String(r.codigo_comercio||"").replace(/\D/g,""));
  const rubros=CFG.q["RUBRO TBK"]?.o||[];
  if(rubros.includes(r.rubro)){S.v["RUBRO TBK"]=r.rubro;S.rq=S.rq||r.nombre_fantasia||"";n++}
- else if(r.nombre_fantasia&&!S.v["RUBRO TBK"]){const m=buscar(r.nombre_fantasia);if(m.length){S.v["RUBRO TBK"]=m[0].r;S.rq=r.nombre_fantasia;n++}}
+ else if(r.nombre_fantasia&&!S.v["RUBRO TBK"]){const m=autoRubro(r.nombre_fantasia);if(m){S.v["RUBRO TBK"]=m;S.rq=r.nombre_fantasia;n++}}
  if($("rq"))$("rq").value=S.rq||"";
  const d={calle:String(r.calle||"").trim(),numero:String(r.numero||"").trim(),local:String(r.local||"").trim(),comuna:String(r.comuna||"").trim()};
  if((d.calle||d.numero)&&!S.fromRuta){S.vdir=d;S.dirOk=null;n++}
@@ -606,19 +726,27 @@ async function ocrVoucher(file,onp){
  return parseVoucher(data.text);
 }
 function learn(query,r){const qn=norm(query);if(!qn)return;learned[qn]=r;ls.set("learned",learned)}
+let rVer=12;
 function renderRubro(){
  const sel=$("rsel"),alts=$("ralts");if(!sel)return;
  const cur=S.v["RUBRO TBK"];
- sel.className="sel"+(cur?"":" none");sel.textContent=cur?"✓ "+cur:"Sin rubro elegido";
+ sel.className="sel"+(cur?"":" none");sel.textContent=cur?"✓ "+cur:(S.rq?"Toca el rubro que corresponde":"Sin rubro elegido");
  alts.textContent="";
- const r=buscar(S.rq||"").filter(x=>x.r!==cur);
- if(r.length)alts.append(el("p",{class:"hint",text:"¿No es? Toca otra:"}));
- for(const x of r)alts.append(el("button",{type:"button",class:"chip",text:x.r,onclick:()=>{S.v["RUBRO TBK"]=x.r;learn(S.rq,x.r);renderRubro();sync()}}));
+ const all=buscar(S.rq||"").filter(x=>x.r!==cur);
+ if(S.rq&&!all.length&&!cur){alts.append(el("p",{class:"hint",text:"No encontré rubros para «"+S.rq+"». Prueba con otra palabra o usa la lista completa."}));return}
+ if(!all.length)return;
+ alts.append(el("p",{class:"hint",text:cur?"¿No es? "+(all.length===1?"Otra opción:":"Otras "+all.length+" opciones:"):all.length+(all.length===1?" opción":" opciones")+" para «"+S.rq+"»:"}));
+ for(const x of all.slice(0,rVer))alts.append(el("button",{type:"button",class:"chip",text:x.r,onclick:()=>{S.v["RUBRO TBK"]=x.r;learn(S.rq,x.r);renderRubro();sync()}}));
+ if(all.length>rVer)alts.append(el("button",{type:"button",class:"chip",style:"font-weight:800",text:"Ver "+(all.length-rVer)+" más",onclick:()=>{rVer=999;renderRubro()}}));
 }
 function render(){
  SECS.forEach((sec,i)=>{const s=$("s"+i);while(s.children.length>1)s.lastChild.remove();for(const d of sec){const f=field(d);if(f)s.append(f)}});
  for(const k of S.auto||[])reg[k]?.classList.add("auto");
  renderRubro();renderDir();
+ {const eb=$("editban");eb.textContent="";eb.hidden=!S.editHist;
+  if(S.editHist){const hs=hist.filter(x=>x.d===hoy()).sort((a,b)=>a.t-b.t),i=hs.findIndex(x=>x.t===S.editHist);
+   eb.append(el("span",{text:"Corrigiendo la visita "+(i+1)+" ("+nombreDe(S)+"). Al enviarla de nuevo reemplaza a la anterior en tu lista."}),
+    el("button",{type:"button",class:"btn",text:"Cancelar",onclick:()=>{S=blank();limpiarVisita();toast("Corrección cancelada; la visita quedó como estaba.")}}))}}
  $("email").value=email;
  $("fname").textContent="Formulario: "+(CFG.title||"—");
  $("fcur").textContent="Usando: "+(CFG.title||"—")+(CFG===CFG0?" (original)":" (cargado por ti)");
@@ -675,9 +803,14 @@ async function shrink(file){
  return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
 }
 let sampleP=null;const getSample=()=>sampleP||(sampleP=window.claude?.use?window.claude.use("sample").catch(()=>null):Promise.resolve(null));
-async function leerVoucher(file){
+let vFile=null,vUrl="";
+function mostrarVoucher(file){
+ vFile=file;if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(file);
+ $("vph").textContent="";$("vph").append(el("img",{src:vUrl,alt:"Foto del voucher"}));$("vtools").hidden=false;
+}
+async function leerVoucher(file,forzar){
  const st=$("vst");
- const url=URL.createObjectURL(file);$("vph").textContent="";$("vph").append(el("img",{src:url,alt:"Foto del voucher"}));
+ if(!forzar){const smp=await getSample();if(!smp){st.textContent="Foto lista. Copia el texto de la foto y pégalo abajo, o toca Leer automático.";return}}
  st.textContent="Leyendo el voucher…";
  let r=null;
  try{
@@ -838,14 +971,13 @@ async function cargarRuta(file,foto){
  }catch(e){st.textContent="No pude leer el archivo (¿sin conexión la primera vez?). Intenta de nuevo."}
 }
 function marcar(i,e,m){const r=rGet();const it=r.items[i];if(!e&&it.nuevo){r.items.splice(i,1);rAbierto=-1;rSave();renderRuta();toast("Quitado de la ruta: "+it.calle+" "+it.num);return}it.e=e;it.m=m||"";it.t=e?Date.now():0;rAbierto=-1;rSave();renderRuta()}
-function irAVisita(i,motivo){
+function irAVisita(i,motivo){antesDeCambiar(()=>irAVisita2(i,motivo))}
+function irAVisita2(i,motivo){
  const r=rGet(),it=r.items[i];
- if(!S.sent&&(S.v["RUT COMERCIO"]||S.v["NOMBRE DE FANTASIA"])){pend.unshift({id:Date.now(),S:JSON.parse(JSON.stringify(S))});ls.set("pend",pend);renderPend();toast("La visita que tenías quedó en Pendientes.")}
- S=blank();S.fromRuta={rid:r.id,i};
+ limpiarFotos();S=blank();S.fromRuta={rid:r.id,i};
  putField("NOMBRE DE CALLE",it.calle);putField("NUMERACION DE CALLE",it.num);if(it.det)putField("Nº LOCAL",it.det);
- if(it.comuna&&CFG.q["COMUNA"])S.v["COMUNA"]=/^SANTIAGO( CENTRO)?$/.test(it.comuna)?"SANTIAGO CENTRO":"OTRA";
+ if(it.comuna)setComuna(opcionComuna(it.comuna),"la hoja de ruta",tit(it.comuna));
  if(motivo){S.v["IMPLEMENTACION DE POP"]="NO";S.v["MOTIVO DE NO IMPLEMENTACION"]=motivo}
- if(!motivo&&it.e!=="V")marcar(i,"V");
  $("vph").textContent="Sin foto";$("vst").textContent=VST;$("vpt").value="";$("vpbox").hidden=true;render();tab("V");scrollTo({top:0});
 }
 function resumen(r){
@@ -884,10 +1016,10 @@ function renderRuta(){
  if(fc){fc.append(el("button",{type:"button",class:"chip","aria-pressed":!rCalle?"true":"false",text:"Todas las calles ("+cs.length+")",onclick:()=>{rCalle="";renderRuta()}}));
   for(const[c,k]of cs)fc.append(el("button",{type:"button",class:"chip","aria-pressed":rCalle===c?"true":"false",text:c+" · "+(k.p?k.p+" de "+k.t:"✓ "+k.t),onclick:()=>{rCalle=c;renderRuta()}}))}
  const ul=el("ul",{class:"rlist",id:"rul"});
- box.append(bus,fl,fc,ul,el("div",{class:"row",style:"margin-top:14px"},
-  el("button",{type:"button",class:"btn pri",text:"PDF de la ruta completada",onclick:e=>entregarPDF(r,e.currentTarget)}),
-  el("button",{type:"button",class:"btn",text:"Copiar resumen",onclick:async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(resumen(r));b.textContent="Copiado"}catch(x){b.textContent="No se pudo"}setTimeout(()=>b.textContent="Copiar resumen",1600)}}),
-  el("a",{class:"btn",href:"https://wa.me/?text="+encodeURIComponent(resumen(r)),target:"_blank",rel:"noopener",text:"Enviar por WhatsApp"}),
+ box.append(bus,fl,fc||"",ul,el("div",{class:"row",style:"margin-top:14px"},
+  el("button",{type:"button",class:"btn pri",style:"flex:1 1 140px",text:"Descargar PDF",onclick:e=>entregarPDF(r,e.currentTarget)}),el("button",{type:"button",class:"btn pri",style:"flex:1 1 140px",text:"Descargar Excel",onclick:e=>entregarPDF(r,e.currentTarget,true)}),
+  el("button",{type:"button",class:"btn",style:"flex:1 1 140px",text:"Copiar resumen",onclick:async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(resumen(r));b.textContent="Copiado"}catch(x){b.textContent="No se pudo"}setTimeout(()=>b.textContent="Copiar resumen",1600)}}),
+  el("a",{class:"btn",style:"flex:1 1 140px",href:"https://wa.me/?text="+encodeURIComponent(resumen(r)),target:"_blank",rel:"noopener",text:"Enviar por WhatsApp"}),
   ));
  pintarLista();
 }
@@ -901,7 +1033,7 @@ function pintarLista(){
   shown++;
   if(multi&&!rCalle&&it.calle!==last){last=it.calle;ul.append(el("li",{class:"rcab",text:it.calle}))}
   const li=el("li",{class:"ri"+(it.e==="V"?" okv":it.e==="N"?" okn":"")});
-  li.append(el("div",{class:"rh"},el("span",{class:"rn",text:it.num}),el("span",{class:"rc"},el("b",{text:it.calle}),it.det?el("small",{text:" · "+it.det}):null,it.nuevo?el("small",{class:"nuevo",style:"margin-left:6px",text:"Agregado en terreno"}):null)));
+  li.append(el("div",{class:"rh"},el("span",{class:"rn",text:it.num}),el("span",{class:"rc"},el("b",{text:it.calle}),it.det?el("small",{text:" · "+it.det}):null,it.nuevo?el("small",{class:"nuevo",style:"margin-left:6px",text:"Agregado en terreno"}):null),el("a",{class:"rmap",href:mapsUrl(it),target:"_blank",rel:"noopener",text:"Ver en Maps","aria-label":"Ver "+it.calle+" "+it.num+" en Google Maps"})));
   if(it.e==="V")li.append(el("p",{class:"rs",text:"✓ Visitado · "+hhmm(it.t)}),el("div",{class:"acts"},el("button",{type:"button",class:"btn",text:"Abrir en Visita",onclick:()=>irAVisita(i)}),el("button",{type:"button",class:"btn",text:"Deshacer",onclick:()=>marcar(i,"")})));
   else if(it.e==="N")li.append(el("p",{class:"rs",text:"✗ No: "+corto(it.m)+" · "+hhmm(it.t)}),el("div",{class:"acts"},el("button",{type:"button",class:"btn",text:"Registrar en formulario",onclick:()=>irAVisita(i,it.m)}),el("button",{type:"button",class:"btn",text:"Deshacer",onclick:()=>marcar(i,"")})));
   else if(rAbierto===i){const ch=el("div",{class:"mot"});for(const m of motivos())ch.append(el("button",{type:"button",class:"chip",text:corto(m),onclick:()=>marcar(i,"N",m)}));ch.append(el("button",{type:"button",class:"chip",text:"Cancelar",onclick:()=>{rAbierto=-1;pintarLista()}}));li.append(el("p",{class:"rs",text:"¿Por qué no se instaló?"}),ch)}
@@ -910,6 +1042,7 @@ function pintarLista(){
  });
  if(!shown)ul.append(el("li",{class:"hint",text:rFiltro==="P"&&!q?"¡Ruta terminada! No quedan direcciones pendientes.":"No hay direcciones que coincidan."}));
 }
+function mapsUrl(it){const q=[it.calle+" "+it.num,String(it.comuna||"Santiago").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()),"Chile"].join(", ");return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
 function renderRHist(){
  const ul=$("rlist");ul.textContent="";$("rHist").hidden=!rutas.length;
  for(const r of rutas){const h=r.items.filter(x=>x.e).length;let armed=0;
@@ -928,8 +1061,8 @@ function calleDeRuta(calle){
  for(const r of [...rutas].sort((a,b)=>(b.id===rAct)-(a.id===rAct))){const it=r.items.find(x=>{const b=cbase(x.calle);return b===qb||csim(qb,b)>=.85});if(it)return{r,ref:it}}
  return null;
 }
-function agregarARuta(cr,no,mot){
- const r=cr.r,ref=cr.ref,num=numDe(S.v["NUMERACION DE CALLE"]),det=up(String(S.v["Nº LOCAL"]||"").trim());
+function agregarARuta(cr,no,mot,st=S){
+ const r=cr.r,ref=cr.ref,num=numDe(st.v["NUMERACION DE CALLE"]),det=up(String(st.v["Nº LOCAL"]||"").trim());
  const dir=ref.calle+" "+num+(det?" "+det:"");
  const it={calle:ref.calle,num,det,comuna:ref.comuna||"SANTIAGO",region:ref.region||"",prov:ref.prov||"",dir,full:dir+", "+tit(ref.comuna||"Santiago")+", Región Metropolitana de Santiago",e:no?"N":"V",m:no?mot:"",t:Date.now(),nuevo:true};
  const same=r.items.map((x,i)=>[x,i]).filter(([x])=>cbase(x.calle)===cbase(ref.calle));
@@ -937,6 +1070,7 @@ function agregarARuta(cr,no,mot){
  if(same.length){const menor=same.filter(([x])=>+numDe(x.num)<=+num);pos=(menor.length?menor[menor.length-1][1]:same[0][1]-1)+1}
  r.items.splice(pos,0,it);rSave();renderRuta();
  setTimeout(()=>toast("＋ Agregado a la ruta \""+r.nombre+"\": "+dir+" (no estaba en la base)"),600);
+ return it;
 }
 function enRuta(calle,num,det){
  num=numDe(num);if(!calle||!num)return null;const qb=cbase(calle);if(qb.length<3)return null;
@@ -946,16 +1080,29 @@ function enRuta(calle,num,det){
  if(!hits.length)return null;
  return hits.find(h=>!h.it.e&&h.ok)||hits.find(h=>!h.it.e)||hits[0];
 }
-function marcarDesdeVisita(){
+const ikey=it=>it.calle+"|"+it.num+"|"+(it.det||"");
+function marcarDesdeVisita(st=S){
  let h=null;
- if(S.fromRuta){const r=rutas.find(x=>x.id===S.fromRuta.rid);if(r&&r.items[S.fromRuta.i])h={r,i:S.fromRuta.i,it:r.items[S.fromRuta.i]}}
- if(!h)h=enRuta(S.v["NOMBRE DE CALLE"],S.v["NUMERACION DE CALLE"],S.v["Nº LOCAL"]);
- const no=S.v["IMPLEMENTACION DE POP"]==="NO",mot=S.v["MOTIVO DE NO IMPLEMENTACION"]||"";
- if(!h){const cr=calleDeRuta(S.v["NOMBRE DE CALLE"]);if(cr&&numDe(S.v["NUMERACION DE CALLE"]))agregarARuta(cr,no,mot);return}
- if(h.it.e&&!(no&&mot&&h.it.e==="V"))return;
- if(h.it.e==="N"&&!no)return;
+ if(st.fromRuta){const r=rutas.find(x=>x.id===st.fromRuta.rid);if(r&&r.items[st.fromRuta.i])h={r,i:st.fromRuta.i,it:r.items[st.fromRuta.i]}}
+ if(!h)h=enRuta(st.v["NOMBRE DE CALLE"],st.v["NUMERACION DE CALLE"],st.v["Nº LOCAL"]);
+ const no=st.v["IMPLEMENTACION DE POP"]==="NO",mot=st.v["MOTIVO DE NO IMPLEMENTACION"]||"";
+ if(!h){const cr=calleDeRuta(st.v["NOMBRE DE CALLE"]);if(cr&&numDe(st.v["NUMERACION DE CALLE"])){const it=agregarARuta(cr,no,mot,st);return{rid:cr.r.id,k:ikey(it),t:it.t,nuevo:true}}return null}
+ if(h.it.e&&!(no&&mot&&h.it.e==="V"))return null;
+ if(h.it.e==="N"&&!no)return null;
+ const prev={e:h.it.e||"",m:h.it.m||"",t:h.it.t||0};
  h.it.e=no?"N":"V";h.it.m=no?mot:"";h.it.t=Date.now();rSave();renderRuta();
+ const mk={rid:h.r.id,k:ikey(h.it),t:h.it.t,prev};
  setTimeout(()=>toast((no?"✗ Marcado como no instalado":"✓ Marcado como visitado")+" en la ruta: "+h.it.calle+" "+h.it.num+(h.it.det?" "+h.it.det:"")),600);
+ return mk;
+}
+/* deshace lo que una visita marcó en la ruta */
+function desmarcar(mk){
+ if(!mk)return"";const r=rutas.find(x=>x.id===mk.rid);if(!r)return"";
+ const i=r.items.findIndex(x=>ikey(x)===mk.k&&x.t===mk.t);if(i<0)return"";
+ const it=r.items[i];
+ if(mk.nuevo){r.items.splice(i,1);rSave();renderRuta();return"se quitó de la ruta \""+r.nombre+"\" ("+it.calle+" "+it.num+")"}
+ it.e=mk.prev?.e||"";it.m=mk.prev?.m||"";it.t=mk.prev?.t||0;rSave();renderRuta();
+ return it.e?"la ruta volvió a como estaba":"volvió a pendiente en la ruta ("+it.calle+" "+it.num+")";
 }
 function renderEnRuta(){
  const p=$("enruta");if(!p)return;
@@ -971,15 +1118,35 @@ function renderEnRuta(){
 }
 /* ---------- PDF de la ruta completada ---------- */
 const tit=s=>String(s||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
-async function pdfRuta(r){
- await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","jspdf");
- if(!window.jspdf?.jsPDF?.API?.autoTable)await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js","__no");
+const RCOLS=["DIRECCIÓN","CALLE","NUMERO","NO TIENE TBK","COMUNA","REGIÓN","PROVEEDOR"];
+function filasRuta(r){
  const mot=motivos(),num=m=>{const i=mot.indexOf(m);return i<0?"X":String(i+1)};
  const moda=k=>{const f={};for(const it of r.items)if(it[k])f[tit(it[k])]=(f[tit(it[k])]||0)+1;return Object.keys(f).sort((a,b)=>f[b]-f[a])[0]||""};
  const prov=moda("prov")||tit((r.nombre.match(/BASE\s+(\S+)/i)||[])[1]||""),reg=moda("region")||"Metropolitana";
- const body=r.items.map(it=>[it.full?it.full:(it.dir||it.calle+" "+it.num)+", "+tit(it.comuna||"Santiago")+", Región Metropolitana de Santiago",it.calle,it.num,it.e==="N"?num(it.m):it.e==="V"?"OK":"",tit(it.comuna||"Santiago"),tit(it.region)||reg,tit(it.prov)||prov]);
+ return r.items.map(it=>[it.full?it.full:(it.dir||it.calle+" "+it.num)+", "+tit(it.comuna||"Santiago")+", Región Metropolitana de Santiago",it.calle,it.num,it.e==="N"?num(it.m):it.e==="V"?"OK":"",tit(it.comuna||"Santiago"),tit(it.region)||reg,tit(it.prov)||prov]);
+}
+async function xlsxRuta(r){
+ const X=await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX");
+ const mot=motivos(),nvs=r.items.some(x=>x.nuevo);
+ const head=nvs?RCOLS.concat("AGREGADO EN TERRENO"):RCOLS;
+ const body=filasRuta(r).map((f,i)=>{const n=f.slice();n[2]=/^\d+$/.test(n[2])?Number(n[2]):n[2];if(/^\d+$/.test(n[3]))n[3]=Number(n[3]);if(nvs)n.push(r.items[i].nuevo?"SÍ":"");return n});
+ const ws=X.utils.aoa_to_sheet([head,...body]);
+ ws["!cols"]=[{wch:70},{wch:26},{wch:9},{wch:14},{wch:14},{wch:16},{wch:14}].concat(nvs?[{wch:20}]:[]);
+ ws["!autofilter"]={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:body.length,c:head.length-1}})};
+ const v=r.items.filter(x=>x.e==="V").length,n=r.items.filter(x=>x.e==="N").length;
+ const ley=X.utils.aoa_to_sheet([["NO TIENE TBK","Significado"],["OK","Visitado / implementado"],...mot.map((m,i)=>[i+1,nice(m)]),[],["Ruta",r.nombre],["Completada el",new Date().toLocaleDateString("es-CL")],["Por",email||""],["Visitadas",v],["Sin instalar",n],["Pendientes",r.items.length-v-n],["Agregados en terreno",r.items.filter(x=>x.nuevo).length]]);
+ ley["!cols"]=[{wch:22},{wch:60}];
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Ruta");X.utils.book_append_sheet(wb,ley,"Leyenda");
+ const out=X.write(wb,{bookType:"xlsx",type:"array"});
+ return new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+async function pdfRuta(r){
+ await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","jspdf");
+ if(!window.jspdf?.jsPDF?.API?.autoTable)await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js","__no");
+ const mot=motivos();
+ const body=filasRuta(r);
  const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"letter"});
- doc.autoTable({head:[["DIRECCIÓN","CALLE","NUMERO","NO TIENE TBK","COMUNA","REGIÓN","PROVEEDOR"]],body,startY:34,margin:{left:40,right:40},theme:"grid",
+ doc.autoTable({head:[RCOLS],body,startY:34,margin:{left:40,right:40},theme:"grid",
   styles:{font:"helvetica",fontSize:7,cellPadding:{top:2.6,bottom:2.6,left:3,right:3},lineColor:[120,120,120],lineWidth:.4,textColor:[20,20,20],valign:"middle"},
   headStyles:{fillColor:[0,153,219],textColor:255,fontStyle:"bold",halign:"center"},
   columnStyles:{0:{cellWidth:250},1:{cellWidth:85,halign:"center"},2:{cellWidth:55,halign:"center"},3:{cellWidth:85,halign:"center",fontStyle:"bold",fontSize:9},4:{cellWidth:60,halign:"center"},5:{cellWidth:60,halign:"center"},6:{cellWidth:65,halign:"center"}},
@@ -993,23 +1160,79 @@ async function pdfRuta(r){
  doc.text("Completada el "+new Date().toLocaleDateString("es-CL")+(email?" por "+email:"")+" · "+v+" visitadas, "+n+" sin instalar, "+(r.items.length-v-n)+" pendientes.",40,Math.min(y+6,H-20));
  return doc.output("blob");
 }
-async function entregarPDF(r,btn){
+async function entregarPDF(r,btn,xls){
  const old=btn.textContent;btn.textContent="Generando…";btn.disabled=true;
  try{
-  const blob=await pdfRuta(r),name=r.nombre.replace(/[^\wÁÉÍÓÚÑáéíóúñ -]+/g,"").trim()+" - completada.pdf";
-  const file=new File([blob],name,{type:"application/pdf"});
+  const blob=xls?await xlsxRuta(r):await pdfRuta(r),name=r.nombre.replace(/[^\wÁÉÍÓÚÑáéíóúñ -]+/g,"").trim()+" - completada."+(xls?"xlsx":"pdf");
+  const file=new File([blob],name,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});btn.textContent=old;btn.disabled=false;return}catch(e){if(e&&e.name==="AbortError"){btn.textContent=old;btn.disabled=false;return}}}
   const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;
   if(dl){await dl.save({filename:name,data:blob})}
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
- }catch(e){toast("No pude generar el PDF (¿sin conexión la primera vez?).")}
+ }catch(e){toast("No pude generar el "+(xls?"Excel":"PDF")+" (¿sin conexión la primera vez?).")}
  btn.textContent=old;btn.disabled=false;
 }
 
 /* ---------- barra ---------- */
-function addHist(n,l){hist=hist.filter(h=>h.d===hoy()&&h.l!==l);hist.unshift({d:hoy(),n,l,t:Date.now()});ls.set("hist",hist);renderHist()}
-function saveHist(){aprenderCalle(S.v["NOMBRE DE CALLE"]);marcarDesdeVisita();addHist(nombreDe(S),link())}
-function renderHist(){const h=hist.filter(x=>x.d===hoy());$("ntoday").textContent=h.length;const ul=$("hist");ul.textContent="";if(!h.length)ul.append(el("li",{text:"Aún no abres ningún formulario hoy."}));for(const x of h)ul.append(el("li",{},el("span",{text:new Date(x.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})+" · "+x.n}),el("a",{href:x.l,target:"_blank",rel:"noopener",text:"Reabrir"})))}
+function addHist(n,l,st,mk,t0){const old=hist.find(h=>h.d===hoy()&&h.l===l);hist=hist.filter(h=>h.d===hoy()&&h.l!==l);const e={d:hoy(),n,l,t:t0||old?.t||Date.now(),dir:st?dirDe(st):old?.dir||null,mk:mk||old?.mk||null,S:st?JSON.parse(JSON.stringify(st)):old?.S||null};if(t0)e.ed=Date.now();hist.unshift(e);ls.set("hist",hist);renderHist()}
+function dirDe(st){const v=st.v||{};return{num:numDe(v["NUMERACION DE CALLE"]),calle:up(String(v["NOMBRE DE CALLE"]||"").trim()),loc:up(String(v["Nº LOCAL"]||"").trim())}}
+function lineaDir(d,extra){const box=el("div",{class:"hdir"});if(d&&d.num)box.append(el("b",{class:"hnum",text:d.num}));const resto=[d&&d.calle,d&&d.loc?"local "+d.loc:"",extra].filter(Boolean).join(" · ");if(resto)box.append(el("span",{text:resto}));return box}
+/* registra una visita enviada; si es una corrección, reemplaza a la original (mismo número y hora) */
+function registrarEnvio(st,mk){
+ aprenderCalle(st.v["NOMBRE DE CALLE"]);let t0=null;
+ if(st.editHist){const old=hist.find(h=>h.t===st.editHist);
+  if(old){hist=hist.filter(h=>h!==old);t0=old.t;
+   const mismo=old.dir&&JSON.stringify(old.dir)===JSON.stringify(dirDe(st));
+   if(mismo){if(!mk)mk=old.mk||undefined}else if(old.mk)desmarcar(old.mk)}}
+ if(mk===undefined||mk===null&&!t0)mk=marcarDesdeVisita(st);
+ const s2=JSON.parse(JSON.stringify(st));delete s2.editHist;
+ addHist(nombreDe(st),link(st),s2,mk,t0);return t0;
+}
+function saveHist(){return registrarEnvio(S)}
+/* ¿hay algo escrito que se perdería? */
+const CLAVE=["RUT COMERCIO","CODIGO DE COMERCIO","RAZÓN SOCIAL","NOMBRE DE FANTASIA","RUBRO TBK","NOMBRE DEL CONTACTO","CELULAR DEL CONTACTO","MAIL DEL CONTACTO","OBSERVACION DE LA GESTION"];
+const hayDatos=()=>!S.sent&&(!!S.editHist||fotos.some(Boolean)||CLAVE.some(k=>{const v=S.v[k];return Array.isArray(v)?v.length:v&&String(v).trim()}));
+document.body.append($("cambio"),$("envio"));
+let camSig=null;
+function antesDeCambiar(sig){
+ if(!hayDatos()){sig();return}
+ camSig=sig;const d=dirDe(S);
+ $("camt").textContent=S.editHist?"Estás corrigiendo una visita":"Tienes una visita sin enviar";
+ $("camd").textContent=[nombreDe(S),d.num,d.calle].filter(Boolean).join(" · ")+". ¿Qué hago con ella antes de abrir la otra?";
+ $("camx").textContent=S.editHist?"Descartar los cambios":"Descartar lo que llevo";
+ $("cambio").hidden=false;$("camg").focus();
+}
+$("camg").addEventListener("click",()=>{$("cambio").hidden=true;const f=camSig;camSig=null;guardarPendiente("La visita quedó en Pendientes.");f&&f()});
+$("camx").addEventListener("click",()=>{$("cambio").hidden=true;const f=camSig;camSig=null;limpiarFotos();S=blank();f&&f()});
+$("camv").addEventListener("click",()=>{$("cambio").hidden=true;camSig=null});
+/* reconstruye una visita desde su link prellenado (visitas antiguas sin copia) */
+function desdeLink(l){
+ const st=blank();let p;try{p=new URL(l).searchParams}catch(e){return st}
+ const muchos=new Set(SECS.flat().filter(d=>d[1]==="many").map(d=>d[0]));
+ for(const[k,q]of Object.entries(CFG.q)){const a=p.getAll("entry."+q.e);if(!a.length)continue;st.v[k]=muchos.has(k)?a:a[0]}
+ return st;
+}
+function editarVisita(x){
+ antesDeCambiar(()=>{
+  const st=x.S?JSON.parse(JSON.stringify(x.S)):desdeLink(x.l);
+  st.sent=0;st.editHist=x.t;delete st.fromRuta;S=st;S.comunaMan=true;
+  $("vph").textContent="Sin foto";$("vst").textContent=VST;$("vpt").value="";$("vpbox").hidden=true;
+  render();tab("V");scrollTo({top:0});toast("Corrige lo que necesites y vuelve a abrir el formulario.");
+ });
+}
+function renderHist(){
+ const h=hist.filter(x=>x.d===hoy()).sort((a,b)=>a.t-b.t);$("ntoday").textContent=h.length;$("hsum").textContent="Visitas de hoy ("+h.length+")";
+ const ul=$("hist");ul.textContent="";
+ if(!h.length){ul.append(el("li",{text:"Aún no abres ningún formulario hoy."}));return}
+ h.forEach((x,i)=>{let armed=0;
+  const del=el("button",{type:"button",class:"btn",text:"Borrar",onclick:()=>{if(!armed){armed=1;del.textContent="¿Seguro?";setTimeout(()=>{armed=0;del.textContent="Borrar"},3000);return}
+   hist=hist.filter(y=>y!==x);ls.set("hist",hist);const m=desmarcar(x.mk);renderHist();toast("Visita "+(i+1)+" borrada"+(m?"; "+m:"")+".")}});
+  ul.append(el("li",{class:"pi"},
+   el("div",{class:"htop"},el("span",{class:"hn",text:(i+1)+"."}),el("b",{text:x.n}),el("span",{class:"hhora",text:(x.ed?"corregida · ":"")+new Date(x.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})})),
+   lineaDir(x.dir),
+   el("div",{class:"acts"},el("button",{type:"button",class:"btn",text:"Editar",onclick:()=>editarVisita(x)}),del)))});
+ ul.append(el("li",{class:"hint",style:"display:block",text:"Borrar quita la visita de esta lista y del contador, y la desmarca de la ruta. Si ya enviaste el formulario, la respuesta queda en Google Forms."}));
+}
 $("open").addEventListener("click",e=>{
  if(!navigator.onLine){e.preventDefault();guardarPendiente("Sin señal: la guardé como pendiente. Ábrela cuando vuelva la conexión.");return}
  const fk=faltan();
@@ -1017,23 +1240,229 @@ $("open").addEventListener("click",e=>{
   const o=$("open"),m=$("miss");o.textContent="Abrir igual";
   m.textContent="⚠ "+m.textContent.replace(/^Faltan: /,"Te falta: ")+". Toca aquí para ir, o \"Abrir igual\" si no aplica.";m.className="warn alerta";
   clearTimeout(openT);openT=setTimeout(()=>{armedOpen=0;o.textContent="Abrir formulario";sync(true)},6000);return}
- clearTimeout(openT);armedOpen=0;$("open").textContent="Abrir formulario";S.sent=1;saveHist();ls.set("draft",S)});
+ clearTimeout(openT);armedOpen=0;$("open").textContent="Abrir formulario";ls.set("draft",S);esperarEnvio({kind:"v",n:nombreDe(S),dir:dirDe(S),S:JSON.parse(JSON.stringify(S))})});
 $("miss").addEventListener("click",irAFalta);
+/* ---------- confirmación de envío al volver del formulario ---------- */
+let espera=ls.get("espera",null),seFue=false;
+function esperarEnvio(o){espera={...o,t:Date.now()};ls.set("espera",espera);seFue=false;
+ /* la pregunta queda lista detrás del formulario: al volver ya está a la vista */
+ clearTimeout(esperarEnvio.t);esperarEnvio.t=setTimeout(()=>{if(espera&&$("envio").hidden)mostrarEnvio()},2500)}
+const limpiarVisita=()=>{limpiarFotos();S=blank();ls.set("draft",S);$("vph").textContent="Sin foto";$("vst").textContent=VST;$("vpt").value="";$("vpbox").hidden=true;render();scrollTo({top:0})};
+function mostrarEnvio(){
+ if(!espera)return;
+ const d=espera.dir,dd=[espera.n,d&&d.num?d.num:"",d&&d.calle?d.calle:""].filter(Boolean).join(" · ");
+ $("envd").textContent=dd+(espera.kind==="p"?" (pendiente)":"");
+ $("envno").textContent=espera.kind==="p"?"No, sigue pendiente":"No, dejar como pendiente";
+ $("envio").hidden=false;$("envsi").focus();
+}
+function cerrarEnvio(){$("envio").hidden=true;espera=null;ls.set("espera",null)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(espera)seFue=true}else if(espera&&seFue)mostrarEnvio()});
+addEventListener("pageshow",e=>{if(espera&&e.persisted)mostrarEnvio()});
+addEventListener("blur",()=>{if(espera)seFue=true});addEventListener("focus",()=>{if(espera&&seFue&&$("envio").hidden)mostrarEnvio()});
+$("envsi").addEventListener("click",()=>{const e=espera;cerrarEnvio();if(!e)return;let ed=null;
+ if(e.kind==="p"){const p=pend.find(x=>x.id===e.pid);if(p){pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);ed=registrarEnvio(p.S,p.mk||undefined);renderPend()}}
+ else{const snap=e.S||S,igual=JSON.stringify(S.v)===JSON.stringify(snap.v),cur=S;S=snap;if(igual)renombrarFotos();S.sent=1;ed=saveHist();if(igual)limpiarVisita();else{S=cur;render()}}
+ const hs=hist.filter(x=>x.d===hoy()).sort((a,b)=>a.t-b.t);
+ if(ed){const i=hs.findIndex(x=>x.t===ed);toast("✓ Visita "+(i+1)+" corregida.")}else toast("✓ Visita "+hs.length+" registrada. Listo para el siguiente local.")});
+$("envno").addEventListener("click",()=>{const e=espera;cerrarEnvio();if(!e)return;
+ if(e.kind==="p")toast("Sigue en pendientes. Ábrela cuando tengas las fotos o la señal.");
+ else{const snap=e.S||S,igual=JSON.stringify(S.v)===JSON.stringify(snap.v),cur=S;S=snap;guardarPendiente("Quedó en pendientes. Ábrela desde ahí cuando puedas subir las fotos.");if(!igual){S=cur;render()}}});
+$("envtodavia").addEventListener("click",()=>{$("envio").hidden=true;seFue=false});
 $("pend").addEventListener("click",()=>guardarPendiente());
 $("pchip").addEventListener("click",()=>{$("dpend").open=true;$("dpend").scrollIntoView({behavior:"smooth"})});
 addEventListener("online",()=>{if(pend.length){toast("Volvió la señal: tienes "+pend.length+(pend.length===1?" visita pendiente":" visitas pendientes")+".");$("dpend").open=true}});
 let armed=0;
-$("nueva").addEventListener("click",()=>{const b=$("nueva");
- if(!S.sent&&!armed&&(S.v["RUT COMERCIO"]||S.v["NOMBRE DE FANTASIA"])){armed=1;b.textContent="¿Seguro?";setTimeout(()=>{armed=0;b.textContent="Nueva"},3000);return}
- armed=0;b.textContent="Nueva";S=blank();$("vph").textContent="Sin foto";$("vst").textContent=VST;$("vpt").value="";$("vpbox").hidden=true;render();scrollTo({top:0})});
+$("nueva").addEventListener("click",()=>antesDeCambiar(()=>limpiarVisita()));
 $("email").addEventListener("input",e=>{email=e.target.value.trim();ls.set("email",email);sync(true)});
+if(espera)setTimeout(mostrarEnvio,400);
 {const ua=navigator.userAgent,local=/^(file|content):$/.test(location.protocol),inapp=/WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua)&&!window.claude;if(local||inapp)$("aviso").hidden=false}
 {const ta=$("vpt");let tm;
  ta.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>pegarVoucher(ta.value),300)});
  $("vpbtn").addEventListener("click",async()=>{$("vpbox").hidden=false;
   let t="";try{t=await navigator.clipboard.readText()}catch(e){}
   if(t&&/RUT|597\d|TRANSBANK|TARJETA/i.test(t)){ta.value=t;pegarVoucher(t)}else{ta.focus();$("vpst").textContent="Mantén apretado el cuadro y toca Pegar. (Primero copia el texto del voucher con Google Lens o Texto en vivo.)"}});}
-for(const id of ["vfile","vgal"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f)leerVoucher(f);e.target.value=""});
+for(const id of ["vfile","vgal"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f){mostrarVoucher(f);leerVoucher(f);ponerFoto(0,f,false)}e.target.value=""});
+$("vleer").addEventListener("click",()=>{if(vFile)leerVoucher(vFile,true)});
+$("vfull").addEventListener("click",()=>{if(!vUrl)return;$("vfsimg").src=vUrl;$("vfs").hidden=false});
+$("vfsx").addEventListener("click",()=>{$("vfs").hidden=true});
+$("vdl").addEventListener("click",async()=>{if(!fotos[0]){$("vst").textContent="Espera un segundo: estoy achicando la foto.";return}await guardarFoto(0);$("vst").textContent="✓ Foto liviana guardada: \""+fotos[0].name+"\" ("+kb(fotos[0].blob.size)+"). En el formulario elígela desde Recientes o Descargas."});
+/* ---------- fotos livianas ---------- */
+const FOTOS=[["VOUCHER","Voucher"],["FACHADA","Fachada"],["POP EXTERIOR","POP exterior"],["POP INTERIOR","POP interior"]];
+let fotos=[],fSlot=0;
+const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.round(n/1024)+" KB";
+async function achicar(file,max=1600,q=.72){
+ let src,w,h;
+ try{src=await createImageBitmap(file,{imageOrientation:"from-image"});w=src.width;h=src.height}
+ catch(e){src=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)});w=src.naturalWidth;h=src.naturalHeight}
+ const s=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+ c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+ const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",q));
+ return b&&b.size<file.size?b:file;
+}
+function nombreFoto(i){
+ const d=dirDe(S),base=[S.v["NOMBRE DE FANTASIA"],d.num].filter(Boolean).join(" ")||new Date().toTimeString().slice(0,5).replace(":","");
+ return((i+1)+" "+FOTOS[i][0]+" - "+base).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+".jpg";
+}
+async function guardarFoto(i){
+ const f=fotos[i];if(!f)return;const name=nombreFoto(i);f.name=name;
+ const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;
+ if(dl){await dl.save({filename:name,data:f.blob})}
+ else{const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+}
+async function ponerFoto(i,file,auto=true){
+ const st=$("fst");if(auto)st.textContent="Achicando la foto de "+FOTOS[i][1].toLowerCase()+"…";
+ try{const blob=await achicar(file);if(fotos[i]?.url)URL.revokeObjectURL(fotos[i].url);
+  fotos[i]={blob,orig:file.size,url:URL.createObjectURL(blob)};fotos[i].name=nombreFoto(i);renderFotos();
+  if(DRV.on&&!window.claude)encolar(blob,nombreDrive(i),i);
+  if(!auto){$("vdl").textContent="Descargar foto liviana ("+kb(blob.size)+")";return}
+  await guardarFoto(i);
+  const n=[1,2,3].filter(j=>fotos[j]).length;
+  st.textContent="✓ "+FOTOS[i][1]+": "+kb(file.size)+" → "+kb(blob.size)+", guardada como \""+fotos[i].name+"\". "+(n<3?"Faltan "+(3-n)+".":"Las 3 listas: en el formulario elígelas desde Recientes.");
+ }catch(e){if(auto)st.textContent="No pude achicar esa foto. Súbela directo en el formulario."}
+}
+function renderFotos(){
+ const g=$("fgrid");if(!g)return;g.textContent="";
+ FOTOS.forEach(([k,l],i)=>{if(i===0)return;const f=fotos[i];
+  g.append(el("div",{class:"fslot"+(f?" ok":"")},
+   el("div",{class:"ft"},el("span",{text:l}),f?el("small",{text:kb(f.blob.size)}):null),
+   el("small",{class:"dst",id:"dst"+i}),
+   el("div",{class:"fi",onclick:()=>{fSlot=i;$("fcam").click()}},f?el("img",{src:f.url,alt:"Foto "+l}):el("span",{text:"Toca para sacar"})),
+   el("div",{class:"fb"},el("button",{type:"button",class:"btn",text:"Cámara",onclick:()=>{fSlot=i;$("fcam").click()}}),el("button",{type:"button",class:"btn",text:"Galería",onclick:()=>{fSlot=i;$("fgal").click()}}))))});
+ const hay=[1,2,3].some(j=>fotos[j]);$("fsave").hidden=!hay;
+ const files=fotos.map((f,i)=>f&&new File([f.blob],f.name||nombreFoto(i),{type:"image/jpeg"})).filter(Boolean);
+ $("fshare").hidden=!(hay&&navigator.canShare&&navigator.canShare({files}));
+ drvRender();
+}
+function limpiarFotos(){for(const f of fotos)if(f?.url)URL.revokeObjectURL(f.url);fotos=[];if($("fst"))$("fst").textContent="";if(vUrl)URL.revokeObjectURL(vUrl);vUrl="";vFile=null;if($("vtools"))$("vtools").hidden=true;if($("vdl"))$("vdl").textContent="Descargar foto liviana";renderFotos()}
+for(const id of ["fcam","fgal"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f)ponerFoto(fSlot,f);e.target.value=""});
+$("fsave").addEventListener("click",async()=>{for(let i=1;i<4;i++)if(fotos[i]){await guardarFoto(i);await new Promise(r=>setTimeout(r,400))}$("fst").textContent="Guardadas de nuevo en el teléfono."});
+$("fshare").addEventListener("click",async()=>{const files=fotos.map((f,i)=>f&&new File([f.blob],nombreFoto(i),{type:"image/jpeg"})).filter(Boolean);try{await navigator.share({files,title:"Fotos "+(nombreDe(S)||"")})}catch(e){}});
+/* ---------- Google Drive: las fotos suben solas, en segundo plano ---------- */
+const GCLIENT="731555065438-4leeti8t5s45ih6o0nb8grdjo2hjg6c3.apps.googleusercontent.com",GSCOPE="https://www.googleapis.com/auth/drive.file";
+const DRV={on:ls.get("drvOn",false),email:ls.get("drvMail",""),tok:null,exp:0,need:false,root:ls.get("drvRoot",""),days:ls.get("drvDays",{}),busy:0};
+{const k=ls.get("drvTok",null);if(k&&k.exp>Date.now()){DRV.tok=k.t;DRV.exp=k.exp}else if(DRV.on)DRV.need=true}
+const DSTAT={};
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("pop",1);r.onupgradeneeded=()=>r.result.createObjectStore("q",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function qAll(){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("q").objectStore("q").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
+async function qPut(it){try{const d=await idb();await new Promise(ok=>{const x=d.transaction("q","readwrite");x.objectStore("q").put(it);x.oncomplete=ok;x.onerror=ok})}catch(e){}}
+async function qDel(id){try{const d=await idb();await new Promise(ok=>{const x=d.transaction("q","readwrite");x.objectStore("q").delete(id);x.oncomplete=ok;x.onerror=ok})}catch(e){}}
+function gsiLoad(){return new Promise((ok,ko)=>{if(window.google?.accounts?.oauth2)return ok();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error("No pude cargar el acceso de Google (¿sin señal?)"));document.head.append(s)})}
+function drvConectar(){
+ return gsiLoad().then(()=>new Promise((ok,ko)=>{
+  const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:GSCOPE,login_hint:DRV.email||undefined,hint:DRV.email||undefined,
+   callback:r=>{if(r.error){ko(new Error(r.error_description||r.error));return}
+    DRV.tok=r.access_token;DRV.exp=Date.now()+((+r.expires_in||3600)-120)*1000;DRV.need=false;DRV.on=true;
+    ls.set("drvOn",true);ls.set("drvTok",{t:DRV.tok,exp:DRV.exp});ok()},
+   error_callback:e=>ko(new Error(e&&e.type==="popup_closed"?"Cerraste la ventana de Google":"No se pudo abrir la ventana de Google"))});
+  tc.requestAccessToken({prompt:DRV.email?"":"consent"});
+ }));
+}
+async function conectarClick(){
+ try{await drvConectar();
+  try{const r=await gapi("GET","https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)");DRV.email=r?.user?.emailAddress||DRV.email;ls.set("drvMail",DRV.email)}catch(e){}
+  toast("☁ Drive conectado. Las fotos se suben solas.");drvRender();procesar();
+ }catch(e){toast(e.message||"No se pudo conectar con Google Drive.")}
+}
+async function tok(){if(DRV.tok&&Date.now()<DRV.exp)return DRV.tok;DRV.need=true;drvRender();throw new Error("auth")}
+async function gapi(method,url,body,headers={}){
+ const tk=await tok();const r=await fetch(url,{method,headers:{Authorization:"Bearer "+tk,...headers},body});
+ if(r.status===401){DRV.tok=null;DRV.need=true;drvRender();throw new Error("auth")}
+ if(r.status===404)throw new Error("404");if(!r.ok)throw new Error("http "+r.status);
+ return r.status===204?null:r.json();
+}
+async function carpeta(nombre,padre){
+ const q="name='"+nombre+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"+(padre?" and '"+padre+"' in parents":"");
+ const r=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id,name)&q="+encodeURIComponent(q));
+ if(r?.files?.length)return r.files[0].id;
+ const c=await gapi("POST","https://www.googleapis.com/drive/v3/files?fields=id",JSON.stringify(padre?{name:nombre,mimeType:"application/vnd.google-apps.folder",parents:[padre]}:{name:nombre,mimeType:"application/vnd.google-apps.folder"}),{"Content-Type":"application/json"});
+ return c.id;
+}
+async function carpetaDia(dia){
+ if(!DRV.root){DRV.root=await carpeta("Fotos POP");ls.set("drvRoot",DRV.root)}
+ if(!DRV.days[dia]){DRV.days[dia]=await carpeta(dia,DRV.root);ls.set("drvDays",DRV.days)}
+ return DRV.days[dia];
+}
+function subirXHR(it,parent,onp){
+ return tok().then(tk=>new Promise((ok,ko)=>{
+  const b="popb"+Date.now(),meta={name:it.name,parents:[parent],mimeType:"image/jpeg"};
+  const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: image/jpeg\r\n\r\n",it.blob,"\r\n--"+b+"--"]);
+  const x=new XMLHttpRequest();x.open("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name");
+  x.setRequestHeader("Authorization","Bearer "+tk);x.setRequestHeader("Content-Type","multipart/related; boundary="+b);
+  x.timeout=180000;x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};
+  x.onload=()=>{if(x.status===401){DRV.tok=null;DRV.need=true;ko(new Error("auth"))}else if(x.status===404)ko(new Error("404"));else if(x.status>=200&&x.status<300){try{ok(JSON.parse(x.responseText))}catch(e){ok({})}}else ko(new Error("http "+x.status))};
+  x.onerror=x.ontimeout=()=>ko(new Error("red"));x.send(body);
+ }));
+}
+function nombreDrive(i){
+ const d=dirDe(S),base=[d.num,S.v["NOMBRE DE FANTASIA"]].filter(Boolean).join(" ")||new Date().toTimeString().slice(0,5).replace(":","h");
+ return(base+" - "+(i+1)+" "+FOTOS[i][0]).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+".jpg";
+}
+async function encolar(blob,name,slot){
+ const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),blob,name,dia:hoy(),t:Date.now(),tries:0};
+ await qPut(it);DSTAT[it.id]={st:"cola",p:0,name};if(slot!=null&&fotos[slot])fotos[slot].qid=it.id;drvRender();procesar();return it.id;
+}
+let procT=0;
+async function procesar(){
+ clearTimeout(procT);
+ if(!DRV.on||DRV.need||!navigator.onLine||window.claude){drvRender();return}
+ const all=await qAll();
+ for(const it of all){
+  if(DRV.busy>=2)break;const s=DSTAT[it.id];if(s&&s.st==="sube")continue;
+  if(it.wait&&Date.now()<it.wait){procT=setTimeout(procesar,it.wait-Date.now()+50);continue}
+  DRV.busy++;DSTAT[it.id]={st:"sube",p:0,name:it.name};drvRender();
+  (async()=>{
+   try{const par=await carpetaDia(it.dia);
+    /* si una subida anterior alcanzó a llegar (p. ej. se recargó la página), no la repite */
+    const q="name='"+it.name+"' and '"+par+"' in parents and trashed=false";
+    const ya=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id)&q="+encodeURIComponent(q));
+    let fid=ya?.files?.[0]?.id;
+    if(!fid){const r=await subirXHR(it,par,p=>{DSTAT[it.id].p=p;drvRender()});fid=r.id}
+    await qDel(it.id);DSTAT[it.id]={st:"ok",p:1,name:it.name,fid}}
+   catch(e){
+    if(e.message==="404"){DRV.root="";DRV.days={};ls.set("drvRoot","");ls.set("drvDays",{})}
+    if(e.message==="auth")DSTAT[it.id]={st:"auth",p:0,name:it.name};
+    else{it.tries=(it.tries||0)+1;it.wait=Date.now()+Math.min(60000,2000*2**Math.min(it.tries,5));await qPut(it);DSTAT[it.id]={st:"cola",p:0,name:it.name}}
+   }
+   finally{DRV.busy--;drvRender();setTimeout(procesar,50)}
+  })();
+ }
+ drvRender();
+}
+/* pone el nombre definitivo (número y local) a las fotos de la visita que se confirma */
+async function renombrarFotos(){
+ if(!DRV.on||window.claude)return;
+ for(let i=0;i<4;i++){const f=fotos[i];if(!f||!f.qid)continue;const want=nombreDrive(i),s=DSTAT[f.qid];if(!s||s.name===want)continue;
+  if(s.fid){s.name=want;gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+s.fid+"?fields=id",JSON.stringify({name:want}),{"Content-Type":"application/json"}).catch(()=>{})}
+  else{const it=(await qAll()).find(x=>x.id===f.qid);if(it){it.name=want;s.name=want;await qPut(it)}}}
+}
+async function limpiarDrive(btn){
+ if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent="¿Seguro? Toca de nuevo";setTimeout(()=>{delete btn.dataset.armed;btn.textContent="Borrar fotos de días anteriores"},3500);return}
+ delete btn.dataset.armed;btn.textContent="Borrando…";
+ try{if(!DRV.root)DRV.root=await carpeta("Fotos POP");
+  const q="'"+DRV.root+"' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const r=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id,name)&q="+encodeURIComponent(q));
+  let n=0;for(const f of r.files||[])if(f.name<hoy()){await gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+f.id+"?fields=id",JSON.stringify({trashed:true}),{"Content-Type":"application/json"});delete DRV.days[f.name];n++}
+  ls.set("drvDays",DRV.days);toast(n?"Listo: "+n+" día(s) de fotos a la papelera de Drive (se pueden recuperar por 30 días).":"No hay fotos de días anteriores.");
+ }catch(e){toast(e.message==="auth"?"Reconecta Drive y vuelve a intentar.":"No pude borrar (¿sin señal?).")}
+ btn.textContent="Borrar fotos de días anteriores";
+}
+function desconectarDrive(){try{if(DRV.tok&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(DRV.tok,()=>{})}catch(e){}
+ DRV.on=false;DRV.tok=null;DRV.need=false;ls.set("drvOn",false);ls.set("drvTok",null);toast("Drive desconectado. Las fotos solo se guardan en el teléfono.");drvRender()}
+const estTxt=s=>!s?"":s.st==="ok"?"☁ ✓ En Drive":s.st==="sube"?"☁ Subiendo "+Math.round((s.p||0)*100)+"%":s.st==="auth"?"☁ Reconecta Drive para subirla":navigator.onLine?"☁ En cola…":"☁ En espera: sin señal";
+function drvRender(){
+ const b=$("dbar");if(!b)return;b.textContent="";
+ for(let i=0;i<4;i++){const e=$(i?"dst"+i:"vdrv");if(e)e.textContent=fotos[i]?.qid?estTxt(DSTAT[fotos[i].qid]):""}
+ if(window.claude){b.append(el("p",{class:"hint",style:"margin:0",text:"La subida automática a Google Drive funciona en la versión de GitHub."}));return}
+ const pend=Object.values(DSTAT).filter(x=>x.st!=="ok").length;
+ if(!DRV.on){b.append(el("button",{type:"button",class:"btn pri",text:"Conectar con Google Drive",onclick:conectarClick}),el("p",{class:"hint",style:"margin:6px 0 0",text:"Las fotos se suben solas a tu Drive mientras trabajas. En el formulario solo las eliges desde Recientes o Mi unidad."}));return}
+ if(DRV.need){b.append(el("button",{type:"button",class:"btn pri",text:"Reconectar Drive (1 toque)",onclick:conectarClick}),el("p",{class:"hint",style:"margin:6px 0 0",text:pend?pend+" foto(s) esperando para subir.":"Google pide confirmar tu cuenta."}));return}
+ b.append(el("p",{class:"drvok",text:"☁ Drive conectado"+(DRV.email?" · "+DRV.email:"")+(pend?" · "+pend+" foto(s) por subir":" · todo arriba")+(navigator.onLine?"":" · sin señal")}),
+  el("p",{class:"hint",style:"margin:0 0 6px",text:"En el formulario: Agregar archivo → Mi unidad → Fotos POP → "+hoy()+" (o Recientes)."}),
+  el("div",{class:"mini"},el("button",{type:"button",class:"btn",text:"Borrar fotos de días anteriores",onclick:e=>limpiarDrive(e.currentTarget)}),el("button",{type:"button",class:"btn",text:"Desconectar",onclick:desconectarDrive})));
+}
+addEventListener("online",()=>{drvRender();procesar()});addEventListener("offline",drvRender);
+renderFotos();
+qAll().then(a=>{for(const it of a)DSTAT[it.id]={st:"cola",p:0,name:it.name};drvRender();procesar()});
 if(!email)$("dfix").open=true;
 
 const boot=d=>{if(d&&d.S)S=d.S;buildIdx();render();renderHist();renderPend();renderRuta();if(ls.get("tab","V")==="R")tab("R")};
