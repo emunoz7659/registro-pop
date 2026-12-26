@@ -60,7 +60,7 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 .row>*{flex:1 1 140px}
 </style>
 <header class="top"><div class="in">
-<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 26-dic 15:40 · HEIF solo voucher + Drive</p></div>
+<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 26-dic 16:10 · borrar fotos de hoy (con confirmación)</p></div>
 <div class="cnt"><span id="ntoday">0</span><small>visitas hoy</small><button type="button" class="pchip" id="pchip" hidden></button></div>
 </div></header>
 <div class="aviso" id="aviso" hidden><b>Estás abriendo el archivo dentro de WhatsApp o un visor.</b> Ahí el celular no deja usar la cámara ni la galería, y lo que guardes se puede perder. Ábrelo desde el link de tu sitio en Chrome o Safari.</div>
@@ -240,6 +240,15 @@ body.enruta{padding-bottom:30px}
 <button type="button" class="btn mint big" id="camg">Guardar en pendientes y seguir</button>
 <button type="button" class="btn peach big" id="camx">Descartar lo que llevo</button>
 <button type="button" class="btn link" id="camv">Volver a esta visita</button>
+</div></div>
+<div class="modal" id="borrar" hidden role="dialog" aria-modal="true" aria-labelledby="bort"><div class="sheet">
+<h2 id="bort">Borrar las fotos de hoy en Drive</h2>
+<p class="hint" id="bord"></p>
+<p class="hint"><b>Úsalo solo para fotos de prueba</b> o cuando ya enviaste todos los formularios de hoy. Si borras antes, no podrás adjuntarlas.</p>
+<label class="hint" for="borin">Para confirmar escribe <b>BORRAR</b>:</label>
+<input id="borin" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;font-size:18px;padding:10px;border-radius:12px;border:1.5px solid var(--line,#ddd);margin:6px 0 10px">
+<button type="button" class="btn peach big" id="borok" disabled>Borrar las fotos de hoy</button>
+<button type="button" class="btn link" id="borx">Cancelar</button>
 </div></div>
 <div class="modal" id="envio" hidden role="dialog" aria-modal="true" aria-labelledby="envt"><div class="sheet">
 <h2 id="envt">¿Enviaste el formulario de Google?</h2>
@@ -1198,7 +1207,7 @@ function saveHist(){return registrarEnvio(S)}
 /* ¿hay algo escrito que se perdería? */
 const CLAVE=["RUT COMERCIO","CODIGO DE COMERCIO","RAZÓN SOCIAL","NOMBRE DE FANTASIA","RUBRO TBK","NOMBRE DEL CONTACTO","CELULAR DEL CONTACTO","MAIL DEL CONTACTO","OBSERVACION DE LA GESTION"];
 const hayDatos=()=>!S.sent&&(!!S.editHist||fotos.some(Boolean)||CLAVE.some(k=>{const v=S.v[k];return Array.isArray(v)?v.length:v&&String(v).trim()}));
-document.body.append($("cambio"),$("envio"),$("vfs"));
+document.body.append($("cambio"),$("envio"),$("vfs"),$("borrar"));
 let camSig=null;
 function antesDeCambiar(sig){
  if(!hayDatos()){sig();return}
@@ -1482,17 +1491,39 @@ async function renombrarFotos(){
   if(s.fid){s.name=want;gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+s.fid+"?fields=id",JSON.stringify({name:want}),{"Content-Type":"application/json"}).catch(()=>{})}
   else{const it=(await qAll()).find(x=>x.id===f.qid);if(it){it.name=want;s.name=want;await qPut(it)}}}
 }
-async function limpiarDrive(btn){
- if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent="¿Seguro? Toca de nuevo";setTimeout(()=>{delete btn.dataset.armed;btn.textContent="Borrar fotos de días anteriores"},3500);return}
- delete btn.dataset.armed;btn.textContent="Borrando…";
- try{if(!DRV.root)DRV.root=await carpeta("Fotos POP");
+/* modo "antes": días anteriores · modo "hoy": la carpeta de hoy (y lo que esté esperando para subir hoy) */
+async function limpiarDrive(btn,modo){
+ if(DRV.borrando)return;
+ if(modo==="hoy"&&!btn.dataset.ok){abrirBorrar();return}
+ if(modo!=="hoy"&&DRV.armed!==modo){DRV.armed=modo;clearTimeout(DRV.armT);DRV.armT=setTimeout(()=>{DRV.armed=null;drvRender()},4000);drvRender();return}
+ clearTimeout(DRV.armT);DRV.armed=null;DRV.borrando=modo;drvRender();
+ if(modo==="hoy")await new Promise(r=>setTimeout(r,0));
+ try{
+  if(modo==="hoy"){for(const it of await qAll())if(it.dia===hoy()){await qDel(it.id);delete DSTAT[it.id]}}
+  if(!DRV.root)DRV.root=await carpeta("Fotos POP");
   const q="'"+DRV.root+"' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
   const r=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id,name)&q="+encodeURIComponent(q));
-  let n=0;for(const f of r.files||[])if(f.name<hoy()){await gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+f.id+"?fields=id",JSON.stringify({trashed:true}),{"Content-Type":"application/json"});delete DRV.days[f.name];n++}
-  ls.set("drvDays",DRV.days);toast(n?"Listo: "+n+" día(s) de fotos a la papelera de Drive (se pueden recuperar por 30 días).":"No hay fotos de días anteriores.");
+  let n=0;for(const f of r.files||[])if(modo==="hoy"?f.name===hoy():f.name<hoy()){await gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+f.id+"?fields=id",JSON.stringify({trashed:true}),{"Content-Type":"application/json"});delete DRV.days[f.name];n++}
+  ls.set("drvDays",DRV.days);
+  if(modo==="hoy"){for(const f of fotos)if(f)delete f.qid;for(const k in DSTAT)if(DSTAT[k].st==="ok")delete DSTAT[k]}
+  toast(modo==="hoy"?(n?"Listo: las fotos de hoy quedaron en la papelera de Drive (se pueden recuperar por 30 días). Las nuevas se guardan en una carpeta nueva.":"No hay fotos de hoy en Drive."):(n?"Listo: "+n+" día(s) de fotos a la papelera de Drive (se pueden recuperar por 30 días).":"No hay fotos de días anteriores."));
  }catch(e){toast(e.message==="auth"?"Reconecta Drive y vuelve a intentar.":"No pude borrar (¿sin señal?).")}
- btn.textContent="Borrar fotos de días anteriores";
+ DRV.borrando=null;drvRender();
 }
+async function abrirBorrar(){
+ const d=$("bord");$("borin").value="";$("borok").disabled=true;$("borrar").hidden=false;d.textContent="Contando las fotos de hoy…";
+ const enCola=(await qAll()).filter(x=>x.dia===hoy()).length;
+ try{if(!DRV.root)DRV.root=await carpeta("Fotos POP");
+  const q="name='"+hoy()+"' and '"+DRV.root+"' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const r=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id)&q="+encodeURIComponent(q));
+  let n=0;const fid=r?.files?.[0]?.id;
+  if(fid){const c=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&pageSize=1000&fields=files(id)&q="+encodeURIComponent("'"+fid+"' in parents and trashed=false"));n=c?.files?.length||0}
+  d.textContent="Se van a la papelera de Drive "+n+" foto(s) de hoy ("+hoy()+")"+(enCola?" y se cancelan "+enCola+" que esperaban subir":"")+". Se pueden recuperar desde la papelera por 30 días.";
+ }catch(e){d.textContent=e.message==="auth"?"Primero reconecta Drive.":"No pude contar las fotos (¿sin señal?)."}
+}
+$("borin").addEventListener("input",e=>{$("borok").disabled=e.target.value.trim().toUpperCase()!=="BORRAR"});
+$("borx").addEventListener("click",()=>{$("borrar").hidden=true});
+$("borok").addEventListener("click",e=>{if($("borin").value.trim().toUpperCase()!=="BORRAR")return;$("borrar").hidden=true;const b=e.currentTarget;b.dataset.ok=1;limpiarDrive(b,"hoy").finally(()=>delete b.dataset.ok)});
 function desconectarDrive(){try{if(DRV.tok&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(DRV.tok,()=>{})}catch(e){}
  DRV.on=false;DRV.tok=null;DRV.need=false;ls.set("drvOn",false);ls.set("drvTok",null);toast("Drive desconectado. Las fotos solo se guardan en el teléfono.");drvRender()}
 const estTxt=s=>!s?"":s.st==="ok"?"☁ ✓ En Drive":s.st==="sube"?"☁ Subiendo "+Math.round((s.p||0)*100)+"%":s.st==="auth"?"☁ Reconecta Drive para subirla":navigator.onLine?"☁ En cola…":"☁ En espera: sin señal";
@@ -1505,7 +1536,10 @@ function drvRender(){
  if(DRV.need){b.append(el("button",{type:"button",class:"btn pri",text:"Reconectar Drive (1 toque)",onclick:conectarClick}),el("p",{class:"hint",style:"margin:6px 0 0",text:pend?pend+" foto(s) esperando para subir.":"Google pide confirmar tu cuenta."}));return}
  b.append(el("p",{class:"drvok",text:"☁ Drive conectado"+(DRV.email?" · "+DRV.email:"")+(pend?" · "+pend+" foto(s) por subir":" · todo arriba")+(navigator.onLine?"":" · sin señal")}),
   el("p",{class:"hint",style:"margin:0 0 6px",text:"En el formulario: Agregar archivo → Mi unidad → Fotos POP → "+hoy()+" (o Recientes)."}),
-  el("div",{class:"mini"},el("button",{type:"button",class:"btn",text:"Borrar fotos de días anteriores",onclick:e=>limpiarDrive(e.currentTarget)}),el("button",{type:"button",class:"btn",text:"Desconectar",onclick:desconectarDrive})));
+  el("div",{class:"mini"},el("button",{type:"button",class:"btn",text:"Desconectar",onclick:desconectarDrive})),
+  (()=>{const dt=el("details",{class:"hint",style:"margin-top:8px"},el("summary",{text:"Borrar fotos de Drive…"}),
+    el("div",{class:"mini",style:"margin-top:8px"},...[["antes","Borrar fotos de días anteriores","¿Seguro? Toca de nuevo"],["hoy","Borrar fotos de hoy (prueba)",""]].map(([m,l,c])=>el("button",{type:"button",class:"btn"+(DRV.armed===m?" warn":""),text:DRV.borrando===m?"Borrando…":DRV.armed===m?c:l,onclick:e=>limpiarDrive(e.currentTarget,m)}))));
+   if(DRV.abiertoBorrar)dt.open=true;dt.addEventListener("toggle",()=>DRV.abiertoBorrar=dt.open);return dt})());
 }
 addEventListener("online",()=>{drvRender();procesar()});addEventListener("offline",drvRender);
 renderFotos();
