@@ -60,7 +60,7 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 .row>*{flex:1 1 140px}
 </style>
 <header class="top"><div class="in">
-<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 26-dic 15:30 · fotos HEIF + Drive</p></div>
+<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 26-dic 15:40 · HEIF solo voucher + Drive</p></div>
 <div class="cnt"><span id="ntoday">0</span><small>visitas hoy</small><button type="button" class="pchip" id="pchip" hidden></button></div>
 </div></header>
 <div class="aviso" id="aviso" hidden><b>Estás abriendo el archivo dentro de WhatsApp o un visor.</b> Ahí el celular no deja usar la cámara ni la galería, y lo que guardes se puede perder. Ábrelo desde el link de tu sitio en Chrome o Safari.</div>
@@ -1336,9 +1336,10 @@ async function achicar(file,max=1600,q=.72){
  const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",q));
  return b&&b.size<file.size?b:file;
 }
+const extDe=i=>/heic|heif/i.test(fotos[i]?.blob?.type||"")?".heic":".jpg";
 function nombreFoto(i){
  const d=dirDe(S),base=[S.v["NOMBRE DE FANTASIA"],d.num].filter(Boolean).join(" ")||new Date().toTimeString().slice(0,5).replace(":","");
- return((i+1)+" "+FOTOS[i][0]+" - "+base).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+".jpg";
+ return((i+1)+" "+FOTOS[i][0]+" - "+base).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
 }
 async function guardarFoto(i){
  const f=fotos[i];if(!f)return;const name=nombreFoto(i);f.name=name;
@@ -1348,15 +1349,21 @@ async function guardarFoto(i){
 }
 async function ponerFoto(i,file,auto=true){
  const st=$("fst");if(auto)st.textContent="Achicando la foto de "+FOTOS[i][1].toLowerCase()+"…";
- try{if(auto)file=await prepararFoto(file,m=>st.textContent=m);
-  const blob=await achicar(file);if(fotos[i]?.url)URL.revokeObjectURL(fotos[i].url);
-  fotos[i]={blob,orig:file.size,url:URL.createObjectURL(blob)};fotos[i].name=nombreFoto(i);renderFotos();
+ try{let sinVista=false,blob;
+  if(auto){/* fachada y publicidad: no se cambia el formato; solo se achica si el teléfono puede abrirla */
+   let buf;try{buf=await file.arrayBuffer()}catch(e){throw new Error("No pude leer la foto del teléfono. Vuelve a sacarla o elígela de nuevo desde la galería.")}
+   if(!buf.byteLength)throw new Error("La foto llegó vacía. Vuelve a sacarla.");
+   const tipo=tipoFoto(new Uint8Array(buf,0,Math.min(16,buf.byteLength)))||file.type||"image/jpeg";
+   file=new Blob([buf],{type:tipo});
+   try{blob=await achicar(file)}catch(e){blob=file;sinVista=true}
+  }else blob=await achicar(file);if(fotos[i]?.url)URL.revokeObjectURL(fotos[i].url);
+  fotos[i]={blob,orig:file.size,url:URL.createObjectURL(blob),sinVista};fotos[i].name=nombreFoto(i);renderFotos();
   if(i===0){const im=$("vph").querySelector("img");if(im&&im.complete&&!im.naturalWidth)im.src=fotos[0].url}
   if(DRV.on&&!window.claude)encolar(blob,nombreDrive(i),i);
   if(!auto){$("vdl").textContent="Descargar foto liviana ("+kb(blob.size)+")";return}
   await guardarFoto(i);
   const n=[1,2,3].filter(j=>fotos[j]).length;
-  st.textContent="✓ "+FOTOS[i][1]+": "+kb(file.size)+" → "+kb(blob.size)+", guardada como \""+fotos[i].name+"\". "+(n<3?"Faltan "+(3-n)+".":"Las 3 listas: en el formulario elígelas desde Recientes.");
+  st.textContent="✓ "+FOTOS[i][1]+": "+(sinVista?kb(blob.size)+" (formato original)":kb(file.size)+" → "+kb(blob.size))+", guardada como \""+fotos[i].name+"\". "+(n<3?"Faltan "+(3-n)+".":"Las 3 listas: en el formulario elígelas desde Recientes.");
  }catch(e){if(auto)st.textContent="⚠ "+(e&&e.message&&e.message.length>30?e.message:"No pude abrir esa foto. Vuelve a sacarla o súbela directo en el formulario.");
   else{$("vst").textContent="⚠ No pude achicar la foto del voucher. Puedes copiar el texto igual; en el formulario súbela directo.";$("vdl").hidden=true}}
 }
@@ -1366,17 +1373,17 @@ function renderFotos(){
   g.append(el("div",{class:"fslot"+(f?" ok":"")},
    el("div",{class:"ft"},el("span",{text:l}),f?el("small",{text:kb(f.blob.size)}):null),
    el("small",{class:"dst",id:"dst"+i}),
-   el("div",{class:"fi",onclick:()=>{fSlot=i;$("fcam").click()}},f?el("img",{src:f.url,alt:"Foto "+l}):el("span",{text:"Toca para sacar"})),
+   el("div",{class:"fi",onclick:()=>{fSlot=i;$("fcam").click()}},f?(f.sinVista?el("span",{text:"✓ Foto lista (HEIF, sin vista previa)"}):el("img",{src:f.url,alt:"Foto "+l})):el("span",{text:"Toca para sacar"})),
    el("div",{class:"fb"},el("button",{type:"button",class:"btn",text:"Cámara",onclick:()=>{fSlot=i;$("fcam").click()}}),el("button",{type:"button",class:"btn",text:"Galería",onclick:()=>{fSlot=i;$("fgal").click()}}))))});
  const hay=[1,2,3].some(j=>fotos[j]);$("fsave").hidden=!hay;
- const files=fotos.map((f,i)=>f&&new File([f.blob],f.name||nombreFoto(i),{type:"image/jpeg"})).filter(Boolean);
+ const files=fotos.map((f,i)=>f&&new File([f.blob],f.name||nombreFoto(i),{type:f.blob.type||"image/jpeg"})).filter(Boolean);
  $("fshare").hidden=!(hay&&navigator.canShare&&navigator.canShare({files}));
  drvRender();
 }
 function limpiarFotos(){for(const f of fotos)if(f?.url)URL.revokeObjectURL(f.url);fotos=[];if($("fst"))$("fst").textContent="";if(vUrl)URL.revokeObjectURL(vUrl);vUrl="";vFile=null;if($("vtools"))$("vtools").hidden=true;if($("vdl"))$("vdl").textContent="Descargar foto liviana";renderFotos()}
 for(const id of ["fcam","fgal"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f)ponerFoto(fSlot,f);e.target.value=""});
 $("fsave").addEventListener("click",async()=>{for(let i=1;i<4;i++)if(fotos[i]){await guardarFoto(i);await new Promise(r=>setTimeout(r,400))}$("fst").textContent="Guardadas de nuevo en el teléfono."});
-$("fshare").addEventListener("click",async()=>{const files=fotos.map((f,i)=>f&&new File([f.blob],nombreFoto(i),{type:"image/jpeg"})).filter(Boolean);try{await navigator.share({files,title:"Fotos "+(nombreDe(S)||"")})}catch(e){}});
+$("fshare").addEventListener("click",async()=>{const files=fotos.map((f,i)=>f&&new File([f.blob],nombreFoto(i),{type:f.blob.type||"image/jpeg"})).filter(Boolean);try{await navigator.share({files,title:"Fotos "+(nombreDe(S)||"")})}catch(e){}});
 /* ---------- Google Drive: las fotos suben solas, en segundo plano ---------- */
 const GCLIENT="731555065438-4leeti8t5s45ih6o0nb8grdjo2hjg6c3.apps.googleusercontent.com",GSCOPE="https://www.googleapis.com/auth/drive.file";
 const DRV={on:ls.get("drvOn",false),email:ls.get("drvMail",""),tok:null,exp:0,need:false,root:ls.get("drvRoot",""),days:ls.get("drvDays",{}),busy:0};
@@ -1424,8 +1431,8 @@ async function carpetaDia(dia){
 }
 function subirXHR(it,parent,onp){
  return tok().then(tk=>new Promise((ok,ko)=>{
-  const b="popb"+Date.now(),meta={name:it.name,parents:[parent],mimeType:"image/jpeg"};
-  const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: image/jpeg\r\n\r\n",it.blob,"\r\n--"+b+"--"]);
+  const b="popb"+Date.now(),mt=it.blob.type||"image/jpeg",meta={name:it.name,parents:[parent],mimeType:mt};
+  const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mt+"\r\n\r\n",it.blob,"\r\n--"+b+"--"]);
   const x=new XMLHttpRequest();x.open("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name");
   x.setRequestHeader("Authorization","Bearer "+tk);x.setRequestHeader("Content-Type","multipart/related; boundary="+b);
   x.timeout=180000;x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};
@@ -1435,7 +1442,7 @@ function subirXHR(it,parent,onp){
 }
 function nombreDrive(i){
  const d=dirDe(S),base=[d.num,S.v["NOMBRE DE FANTASIA"]].filter(Boolean).join(" ")||new Date().toTimeString().slice(0,5).replace(":","h");
- return(base+" - "+(i+1)+" "+FOTOS[i][0]).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+".jpg";
+ return(base+" - "+(i+1)+" "+FOTOS[i][0]).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
 }
 async function encolar(blob,name,slot){
  const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),blob,name,dia:hoy(),t:Date.now(),tries:0};
