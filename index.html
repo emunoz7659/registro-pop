@@ -60,7 +60,7 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 .row>*{flex:1 1 140px}
 </style>
 <header class="top"><div class="in">
-<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 26-dic 16:10 · borrar fotos de hoy (con confirmación)</p></div>
+<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 28-dic · fotos ordenadas + Drive se renueva solo</p></div>
 <div class="cnt"><span id="ntoday">0</span><small>visitas hoy</small><button type="button" class="pchip" id="pchip" hidden></button></div>
 </div></header>
 <div class="aviso" id="aviso" hidden><b>Estás abriendo el archivo dentro de WhatsApp o un visor.</b> Ahí el celular no deja usar la cámara ni la galería, y lo que guardes se puede perder. Ábrelo desde el link de tu sitio en Chrome o Safari.</div>
@@ -223,6 +223,7 @@ body.enruta{padding-bottom:30px}
 #miss.alerta{white-space:normal;background:var(--peach);color:var(--peachk);border:1.5px solid var(--peachb);border-radius:12px;padding:8px 10px;font-weight:700}
 .bar .row{flex-wrap:nowrap;gap:8px}.bar .row>*{flex:0 0 auto;padding:10px 12px}.bar .row>a{flex:1 1 auto}
 .bar .row>a{flex:2 1 200px}
+#drvind{font-weight:800;margin-right:6px}#drvind.ok{color:var(--mintk)}#drvind.wait{color:var(--peachk,#b4541a)}#drvind.need{color:#b4541a;text-decoration:underline;cursor:pointer}
 .photos{font-size:12px;color:var(--mut);margin:8px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <div class="bar"><div class="in">
@@ -257,7 +258,7 @@ body.enruta{padding-bottom:30px}
 <button type="button" class="btn peach big" id="envno">No, dejar como pendiente</button>
 <button type="button" class="btn link" id="envtodavia">Todavía lo estoy llenando</button>
 </div></div>
-<p class="photos">Adjuntas en el formulario: voucher (pág. 2) · fachada, POP ext. e int. (pág. 4)</p>
+<p class="photos"><span id="drvind"></span>Adjuntas en el formulario: voucher (pág. 2) · fachada, POP ext. e int. (pág. 4)</p>
 </div></div>
 
 <script>
@@ -1255,8 +1256,13 @@ $("open").addEventListener("click",e=>{
   const o=$("open"),m=$("miss");o.textContent="Abrir igual";
   m.textContent="⚠ "+m.textContent.replace(/^Faltan: /,"Te falta: ")+". Toca aquí para ir, o \"Abrir igual\" si no aplica.";m.className="warn alerta";
   clearTimeout(openT);openT=setTimeout(()=>{armedOpen=0;o.textContent="Abrir formulario";sync(true)},6000);return}
- clearTimeout(openT);armedOpen=0;$("open").textContent="Abrir formulario";ls.set("draft",S);esperarEnvio({kind:"v",n:nombreDe(S),dir:dirDe(S),S:JSON.parse(JSON.stringify(S))})});
+ const fp=fotosPorSubir();
+ if(fp&&!armedDrvOpen){e.preventDefault();armedDrvOpen=1;const o=$("open"),m=$("miss");o.textContent="Abrir igual";
+  m.textContent="☁ "+(fp===1?"Falta 1 foto":"Faltan "+fp+" fotos")+" por llegar a Drive"+(DRV.need?": toca \"Reconectar Drive\" en Fotos.":". Espera unos segundos, o toca \"Abrir igual\".");m.className="warn alerta";
+  clearTimeout(openT);openT=setTimeout(()=>{armedDrvOpen=0;o.textContent="Abrir formulario";sync(true)},6000);return}
+ clearTimeout(openT);armedOpen=0;armedDrvOpen=0;$("open").textContent="Abrir formulario";ls.set("draft",S);esperarEnvio({kind:"v",n:nombreDe(S),dir:dirDe(S),S:JSON.parse(JSON.stringify(S))})});
 $("miss").addEventListener("click",irAFalta);
+let armedDrvOpen=0;
 /* ---------- confirmación de envío al volver del formulario ---------- */
 let espera=ls.get("espera",null),seFue=false;
 function esperarEnvio(o){espera={...o,t:Date.now()};ls.set("espera",espera);seFue=false;
@@ -1274,7 +1280,7 @@ function cerrarEnvio(){$("envio").hidden=true;espera=null;ls.set("espera",null)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(espera)seFue=true}else if(espera&&seFue)mostrarEnvio()});
 addEventListener("pageshow",e=>{if(espera&&e.persisted)mostrarEnvio()});
 addEventListener("blur",()=>{if(espera)seFue=true});addEventListener("focus",()=>{if(espera&&seFue&&$("envio").hidden)mostrarEnvio()});
-$("envsi").addEventListener("click",()=>{const e=espera;cerrarEnvio();if(!e)return;let ed=null;
+$("envsi").addEventListener("click",()=>{renovarDrive(30);const e=espera;cerrarEnvio();if(!e)return;let ed=null;
  if(e.kind==="p"){const p=pend.find(x=>x.id===e.pid);if(p){pend=pend.filter(x=>x.id!==p.id);ls.set("pend",pend);ed=registrarEnvio(p.S,p.mk||undefined);renderPend()}}
  else{const snap=e.S||S,igual=JSON.stringify(S.v)===JSON.stringify(snap.v),cur=S;S=snap;if(igual)renombrarFotos();S.sent=1;ed=saveHist();if(igual)limpiarVisita();else{S=cur;render()}}
  const hs=hist.filter(x=>x.d===hoy()).sort((a,b)=>a.t-b.t);
@@ -1301,7 +1307,7 @@ for(const id of ["vfile","vgal"])$(id).addEventListener("change",async e=>{const
  let f;try{f=await prepararFoto(f0,m=>st.textContent=m)}catch(err){st.textContent="⚠ "+err.message;e.target.value="";return}
  e.target.value="";
  if(!(await decodifica(f))){st.textContent="⚠ Este teléfono no puede abrir esa foto ("+(f.type||"formato desconocido")+", "+kb(f.size)+"). Prueba con Sacar foto o mándame una captura.";return}
- mostrarVoucher(f);leerVoucher(f);ponerFoto(0,f,false)});
+ mostrarVoucher(f);leerVoucher(f);ponerFoto(0,f,false,f0.size)});
 $("vleer").addEventListener("click",()=>{if(vFile)leerVoucher(vFile,true)});
 $("vfull").addEventListener("click",verGrande);
 $("vfs").addEventListener("click",e=>{if(e.target.id!=="vfsimg")$("vfs").hidden=true});
@@ -1346,9 +1352,15 @@ async function achicar(file,max=1600,q=.72){
  return b&&b.size<file.size?b:file;
 }
 const extDe=i=>/heic|heif/i.test(fotos[i]?.blob?.type||"")?".heic":".jpg";
+/* número de visita del día: se asigna con la primera foto y no cambia (ordena las fotos en Drive y en la galería) */
+function numVisita(){
+ if(S.nv&&S.nvd===hoy())return S.nv;
+ const c=ls.get("nvDia",{d:"",n:0}),n=(c.d===hoy()?c.n:0)+1;ls.set("nvDia",{d:hoy(),n});
+ S.nv=n;S.nvd=hoy();ls.set("draft",S);return n;
+}
 function nombreFoto(i){
- const d=dirDe(S),base=[S.v["NOMBRE DE FANTASIA"],d.num].filter(Boolean).join(" ")||new Date().toTimeString().slice(0,5).replace(":","");
- return((i+1)+" "+FOTOS[i][0]+" - "+base).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
+ const d=dirDe(S),base=[S.v["NOMBRE DE FANTASIA"],d.num].filter(Boolean).join(" ");
+ return(String(numVisita()).padStart(2,"0")+"-"+(i+1)+" "+FOTOS[i][0]+(base?" - "+base:"")).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
 }
 async function guardarFoto(i){
  const f=fotos[i];if(!f)return;const name=nombreFoto(i);f.name=name;
@@ -1356,23 +1368,25 @@ async function guardarFoto(i){
  if(dl){await dl.save({filename:name,data:f.blob})}
  else{const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 }
-async function ponerFoto(i,file,auto=true){
+async function ponerFoto(i,file,auto=true,orig){
  const st=$("fst");if(auto)st.textContent="Achicando la foto de "+FOTOS[i][1].toLowerCase()+"…";
- try{let sinVista=false,blob;
-  if(auto){/* fachada y publicidad: no se cambia el formato; solo se achica si el teléfono puede abrirla */
-   let buf;try{buf=await file.arrayBuffer()}catch(e){throw new Error("No pude leer la foto del teléfono. Vuelve a sacarla o elígela de nuevo desde la galería.")}
-   if(!buf.byteLength)throw new Error("La foto llegó vacía. Vuelve a sacarla.");
-   const tipo=tipoFoto(new Uint8Array(buf,0,Math.min(16,buf.byteLength)))||file.type||"image/jpeg";
-   file=new Blob([buf],{type:tipo});
+ try{let sinVista=false,blob;orig=orig||file.size;
+  if(auto){/* todas las fotos se achican; las HEIF se convierten primero a JPEG */
+   let f2;try{f2=await prepararFoto(file,m=>st.textContent=m)}catch(e){
+    /* si no se pudo convertir, se usa tal cual para no perder la foto */
+    let buf;try{buf=await file.arrayBuffer()}catch(e2){throw e}
+    f2=new Blob([buf],{type:tipoFoto(new Uint8Array(buf,0,Math.min(16,buf.byteLength)))||file.type||"image/jpeg"})}
+   file=f2;
    try{blob=await achicar(file)}catch(e){blob=file;sinVista=true}
   }else blob=await achicar(file);if(fotos[i]?.url)URL.revokeObjectURL(fotos[i].url);
-  fotos[i]={blob,orig:file.size,url:URL.createObjectURL(blob),sinVista};fotos[i].name=nombreFoto(i);renderFotos();
+  if(fotos[i]?.qid)descartarSubida(fotos[i].qid);/* foto repetida: la anterior no queda en Drive */
+  fotos[i]={blob,orig,url:URL.createObjectURL(blob),sinVista};fotos[i].name=nombreFoto(i);renderFotos();
   if(i===0){const im=$("vph").querySelector("img");if(im&&im.complete&&!im.naturalWidth)im.src=fotos[0].url}
   if(DRV.on&&!window.claude)encolar(blob,nombreDrive(i),i);
-  if(!auto){$("vdl").textContent="Descargar foto liviana ("+kb(blob.size)+")";return}
   await guardarFoto(i);
+  if(!auto){$("vdl").textContent="✓ En la galería ("+kb(orig)+" → "+kb(blob.size)+") · bajar de nuevo";return}
   const n=[1,2,3].filter(j=>fotos[j]).length;
-  st.textContent="✓ "+FOTOS[i][1]+": "+(sinVista?kb(blob.size)+" (formato original)":kb(file.size)+" → "+kb(blob.size))+", guardada como \""+fotos[i].name+"\". "+(n<3?"Faltan "+(3-n)+".":"Las 3 listas: en el formulario elígelas desde Recientes.");
+  st.textContent="✓ "+FOTOS[i][1]+": "+(sinVista?kb(blob.size)+" (no se pudo achicar)":kb(orig)+" → "+kb(blob.size))+", guardada como \""+fotos[i].name+"\". "+(n<3?"Faltan "+(3-n)+".":"Las 3 listas.");
  }catch(e){if(auto)st.textContent="⚠ "+(e&&e.message&&e.message.length>30?e.message:"No pude abrir esa foto. Vuelve a sacarla o súbela directo en el formulario.");
   else{$("vst").textContent="⚠ No pude achicar la foto del voucher. Puedes copiar el texto igual; en el formulario súbela directo.";$("vdl").hidden=true}}
 }
@@ -1380,7 +1394,7 @@ function renderFotos(){
  const g=$("fgrid");if(!g)return;g.textContent="";
  FOTOS.forEach(([k,l],i)=>{if(i===0)return;const f=fotos[i];
   g.append(el("div",{class:"fslot"+(f?" ok":"")},
-   el("div",{class:"ft"},el("span",{text:l}),f?el("small",{text:kb(f.blob.size)}):null),
+   el("div",{class:"ft"},el("span",{text:l}),f?el("small",{text:(f.orig&&f.orig>f.blob.size?kb(f.orig)+" → ":"")+kb(f.blob.size)}):null),
    el("small",{class:"dst",id:"dst"+i}),
    el("div",{class:"fi",onclick:()=>{fSlot=i;$("fcam").click()}},f?(f.sinVista?el("span",{text:"✓ Foto lista (HEIF, sin vista previa)"}):el("img",{src:f.url,alt:"Foto "+l})):el("span",{text:"Toca para sacar"})),
    el("div",{class:"fb"},el("button",{type:"button",class:"btn",text:"Cámara",onclick:()=>{fSlot=i;$("fcam").click()}}),el("button",{type:"button",class:"btn",text:"Galería",onclick:()=>{fSlot=i;$("fgal").click()}}))))});
@@ -1440,19 +1454,16 @@ async function carpetaDia(dia){
 }
 function subirXHR(it,parent,onp){
  return tok().then(tk=>new Promise((ok,ko)=>{
-  const b="popb"+Date.now(),mt=it.blob.type||"image/jpeg",meta={name:it.name,parents:[parent],mimeType:mt};
+  const b="popb"+Date.now(),mt=it.blob.type||"image/jpeg",meta={name:it.name,parents:[parent],mimeType:mt,appProperties:{qid:it.id}};
   const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mt+"\r\n\r\n",it.blob,"\r\n--"+b+"--"]);
-  const x=new XMLHttpRequest();x.open("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name");
+  const x=new XMLHttpRequest();x.open("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime");
   x.setRequestHeader("Authorization","Bearer "+tk);x.setRequestHeader("Content-Type","multipart/related; boundary="+b);
   x.timeout=180000;x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};
   x.onload=()=>{if(x.status===401){DRV.tok=null;DRV.need=true;ko(new Error("auth"))}else if(x.status===404)ko(new Error("404"));else if(x.status>=200&&x.status<300){try{ok(JSON.parse(x.responseText))}catch(e){ok({})}}else ko(new Error("http "+x.status))};
   x.onerror=x.ontimeout=()=>ko(new Error("red"));x.send(body);
  }));
 }
-function nombreDrive(i){
- const d=dirDe(S),base=[d.num,S.v["NOMBRE DE FANTASIA"]].filter(Boolean).join(" ")||new Date().toTimeString().slice(0,5).replace(":","h");
- return(base+" - "+(i+1)+" "+FOTOS[i][0]).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
-}
+function nombreDrive(i){return nombreFoto(i)}
 async function encolar(blob,name,slot){
  const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),blob,name,dia:hoy(),t:Date.now(),tries:0};
  await qPut(it);DSTAT[it.id]={st:"cola",p:0,name};if(slot!=null&&fotos[slot])fotos[slot].qid=it.id;drvRender();procesar();return it.id;
@@ -1468,12 +1479,20 @@ async function procesar(){
   DRV.busy++;DSTAT[it.id]={st:"sube",p:0,name:it.name};drvRender();
   (async()=>{
    try{const par=await carpetaDia(it.dia);
-    /* si una subida anterior alcanzó a llegar (p. ej. se recargó la página), no la repite */
-    const q="name='"+it.name+"' and '"+par+"' in parents and trashed=false";
-    const ya=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id)&q="+encodeURIComponent(q));
-    let fid=ya?.files?.[0]?.id;
-    if(!fid){const r=await subirXHR(it,par,p=>{DSTAT[it.id].p=p;drvRender()});fid=r.id}
-    await qDel(it.id);DSTAT[it.id]={st:"ok",p:1,name:it.name,fid}}
+    /* si esta misma foto ya alcanzó a llegar (p. ej. se cortó la señal o se recargó la página), no la repite */
+    const q="appProperties has { key='qid' and value='"+it.id+"' } and '"+par+"' in parents and trashed=false";
+    const ya=await gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id,modifiedTime)&q="+encodeURIComponent(q));
+    let fid=ya?.files?.[0]?.id,mtime=ya?.files?.[0]?.modifiedTime;
+    if(!fid){const r=await subirXHR(it,par,p=>{DSTAT[it.id].p=p;drvRender()});fid=r.id;mtime=r.modifiedTime}
+    const cancel=DSTAT[it.id]?.cancel;
+    await qDel(it.id);DSTAT[it.id]={st:"ok",p:1,name:it.name,fid,mt:mtime};
+    if(cancel){papelera(fid);delete DSTAT[it.id]}
+    else{
+     /* otra copia con el mismo nombre (foto repetida o subida doble): queda solo la más nueva */
+     const q2="name='"+it.name+"' and '"+par+"' in parents and trashed=false";
+     gapi("GET","https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id)&q="+encodeURIComponent(q2)).then(r=>{for(const f of r?.files||[])if(f.id!==fid)papelera(f.id)}).catch(()=>{});
+     if(RENOMBRAR[it.id]){const w=RENOMBRAR[it.id];delete RENOMBRAR[it.id];renombrarUno(it.id,w)}
+    }}
    catch(e){
     if(e.message==="404"){DRV.root="";DRV.days={};ls.set("drvRoot","");ls.set("drvDays",{})}
     if(e.message==="auth")DSTAT[it.id]={st:"auth",p:0,name:it.name};
@@ -1485,10 +1504,23 @@ async function procesar(){
  drvRender();
 }
 /* pone el nombre definitivo (número y local) a las fotos de la visita que se confirma */
+const RENOMBRAR={};
+function papelera(fid){return gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+fid+"?fields=id",JSON.stringify({trashed:true}),{"Content-Type":"application/json"}).catch(()=>{})}
+/* cambia el nombre sin cambiar la hora de la foto, para que Drive no la mueva al ordenar por fecha */
+function renombrarUno(qid,want){const s=DSTAT[qid];if(!s||!s.fid)return;s.name=want;
+ gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+s.fid+"?fields=id",JSON.stringify(s.mt?{name:want,modifiedTime:s.mt}:{name:want}),{"Content-Type":"application/json"}).catch(()=>{})}
+/* foto reemplazada por otra: si ya subió va a la papelera; si espera, se cancela */
+async function descartarSubida(qid){const s=DSTAT[qid];
+ if(s&&s.st==="ok"&&s.fid){papelera(s.fid);delete DSTAT[qid]}
+ else if(s&&s.st==="sube"){s.cancel=true}
+ else{await qDel(qid);delete DSTAT[qid]}
+ delete RENOMBRAR[qid];drvRender();
+}
 async function renombrarFotos(){
  if(!DRV.on||window.claude)return;
  for(let i=0;i<4;i++){const f=fotos[i];if(!f||!f.qid)continue;const want=nombreDrive(i),s=DSTAT[f.qid];if(!s||s.name===want)continue;
-  if(s.fid){s.name=want;gapi("PATCH","https://www.googleapis.com/drive/v3/files/"+s.fid+"?fields=id",JSON.stringify({name:want}),{"Content-Type":"application/json"}).catch(()=>{})}
+  if(s.fid)renombrarUno(f.qid,want);
+  else if(s.st==="sube")RENOMBRAR[f.qid]=want;
   else{const it=(await qAll()).find(x=>x.id===f.qid);if(it){it.name=want;s.name=want;await qPut(it)}}}
 }
 /* modo "antes": días anteriores · modo "hoy": la carpeta de hoy (y lo que esté esperando para subir hoy) */
@@ -1527,7 +1559,16 @@ $("borok").addEventListener("click",e=>{if($("borin").value.trim().toUpperCase()
 function desconectarDrive(){try{if(DRV.tok&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(DRV.tok,()=>{})}catch(e){}
  DRV.on=false;DRV.tok=null;DRV.need=false;ls.set("drvOn",false);ls.set("drvTok",null);toast("Drive desconectado. Las fotos solo se guardan en el teléfono.");drvRender()}
 const estTxt=s=>!s?"":s.st==="ok"?"☁ ✓ En Drive":s.st==="sube"?"☁ Subiendo "+Math.round((s.p||0)*100)+"%":s.st==="auth"?"☁ Reconecta Drive para subirla":navigator.onLine?"☁ En cola…":"☁ En espera: sin señal";
+function fotosPorSubir(){if(!DRV.on||window.claude)return 0;return fotos.filter(f=>f&&f.qid&&DSTAT[f.qid]?.st!=="ok").length}
+function drvInd(){const d=$("drvind");if(!d)return;d.className="";d.onclick=null;
+ if(!DRV.on||window.claude){d.textContent="";return}
+ const tot=fotos.filter(f=>f&&f.qid).length,ok=tot-fotosPorSubir();
+ if(DRV.need){d.textContent="☁ Toca para reconectar Drive ·";d.className="need";d.onclick=e=>{e.stopPropagation();conectarClick()};return}
+ if(!tot){d.textContent="☁ Drive listo ·";d.className="ok";return}
+ d.textContent="☁ "+ok+"/"+tot+(ok===tot?" en Drive ✓ ·":" en Drive, subiendo… ·");d.className=ok===tot?"ok":"wait";
+}
 function drvRender(){
+ drvInd();
  const b=$("dbar");if(!b)return;b.textContent="";
  for(let i=0;i<4;i++){const e=$(i?"dst"+i:"vdrv");if(e)e.textContent=fotos[i]?.qid?estTxt(DSTAT[fotos[i].qid]):""}
  if(window.claude){b.append(el("p",{class:"hint",style:"margin:0",text:"La subida automática a Google Drive funciona en la versión de GitHub."}));return}
@@ -1541,6 +1582,26 @@ function drvRender(){
     el("div",{class:"mini",style:"margin-top:8px"},...[["antes","Borrar fotos de días anteriores","¿Seguro? Toca de nuevo"],["hoy","Borrar fotos de hoy (prueba)",""]].map(([m,l,c])=>el("button",{type:"button",class:"btn"+(DRV.armed===m?" warn":""),text:DRV.borrando===m?"Borrando…":DRV.armed===m?c:l,onclick:e=>limpiarDrive(e.currentTarget,m)}))));
    if(DRV.abiertoBorrar)dt.open=true;dt.addEventListener("toggle",()=>DRV.abiertoBorrar=dt.open);return dt})());
 }
+/* El permiso de Google dura 1 hora y solo se renueva con un toque (Google no deja abrir su ventana sin uno).
+   Se renueva solo: al tocar "Sí, lo envié" si quedan menos de 30 min, y con el primer toque en la página
+   cuando ya venció (por ejemplo al recargar). Los botones de foto quedan fuera para no chocar con la cámara. */
+let renovT=0;
+function renovarDrive(min){
+ if(!DRV.on||window.claude||!navigator.onLine)return false;
+ if(DRV.tok&&!DRV.need&&DRV.exp-Date.now()>min*60000)return false;
+ if(Date.now()<renovT||!window.google?.accounts?.oauth2)return false;
+ renovT=Date.now()+20000;
+ drvConectar().then(()=>{drvRender();procesar()}).catch(()=>{renovT=Date.now()+5*60000;DRV.need=true;drvRender()});
+ return true;
+}
+document.addEventListener("click",e=>{
+ if(!DRV.on||window.claude)return;
+ if(!(DRV.need||!DRV.tok||DRV.exp-Date.now()<5*60000))return;
+ const t=e.target;if(t.closest&&t.closest(".fslot,label,input,#open,#vfull,#vfs,#dbar,#drvind,.modal"))return;
+ renovarDrive(5);
+},true);
+if(DRV.on&&!window.claude)gsiLoad().catch(()=>{});
+setInterval(()=>{if(DRV.on&&DRV.tok&&Date.now()>DRV.exp&&!DRV.need){DRV.need=true;drvRender()}},60000);
 addEventListener("online",()=>{drvRender();procesar()});addEventListener("offline",drvRender);
 renderFotos();
 qAll().then(a=>{for(const it of a)DSTAT[it.id]={st:"cola",p:0,name:it.name};drvRender();procesar()});
