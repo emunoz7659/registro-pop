@@ -60,7 +60,7 @@ input.up::placeholder,textarea.up::placeholder{text-transform:none}
 .row>*{flex:1 1 140px}
 </style>
 <header class="top"><div class="in">
-<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 28-dic · fotos ordenadas + Drive se renueva solo</p></div>
+<div><h1>Registro de visitas POP</h1><p id="fname">Formulario: —</p><p style="margin:0;font-size:11px;opacity:.6">Versión 29-dic · RUT, celular y fotos en orden</p></div>
 <div class="cnt"><span id="ntoday">0</span><small>visitas hoy</small><button type="button" class="pchip" id="pchip" hidden></button></div>
 </div></header>
 <div class="aviso" id="aviso" hidden><b>Estás abriendo el archivo dentro de WhatsApp o un visor.</b> Ahí el celular no deja usar la cámara ni la galería, y lo que guardes se puede perder. Ábrelo desde el link de tu sitio en Chrome o Safari.</div>
@@ -271,7 +271,7 @@ const DEF={"TIPO DE VISITAS":"BARRIDO","COMUNA":"SANTIAGO CENTRO","CIUDAD":"SANT
 const QTY=["ABIERTO / CERRADO","ADHESIVO ACCESO","FLANGE TRANSBANK","STOPPER CAJA","COLGANTE","FOLLETO"];
 const SECS=[
  [["RE IMPLEMENTADO","one"],["RUT COMERCIO","txt","text","76.123.456-7 (puntos y guion se ponen solos)"],["CODIGO DE COMERCIO","txt","numeric","52989561 (el 5970 inicial se quita solo)"],["RAZÓN SOCIAL","txt"],["NOMBRE DE FANTASIA","txt"],["RUBRO TBK","rubro"],["PRODUCTO TBK","many"]],
- [["CLASIFICACIÓN QUIEN RECIBE AL TRADER","one"],["__PASTE","paste"],["CLASIFICACIÓN DEL CONTACTO ENTREGADO","one"],["NOMBRE DEL CONTACTO","txt"],["CELULAR DEL CONTACTO","txt","tel","+56 9 ..."],["MAIL DEL CONTACTO","txt","email"],["TIPO DE VISITAS","one"],["FECHA DE VISITA","date"],["__DIR","dir"],["__GPS","gps"],["NOMBRE DE CALLE","txt"],["NUMERACION DE CALLE","txt","numeric"],["Nº LOCAL","txt"],["COMUNA","one"],["CIUDAD","one"],["REGION","one"],["TIPO LUGAR COMERCIO","one"]],
+ [["CLASIFICACIÓN QUIEN RECIBE AL TRADER","one"],["__PASTE","paste"],["CLASIFICACIÓN DEL CONTACTO ENTREGADO","one"],["NOMBRE DEL CONTACTO","txt"],["CELULAR DEL CONTACTO","txt","tel","912345678"],["MAIL DEL CONTACTO","txt","email"],["TIPO DE VISITAS","one"],["FECHA DE VISITA","date"],["__DIR","dir"],["__GPS","gps"],["NOMBRE DE CALLE","txt"],["NUMERACION DE CALLE","txt","numeric"],["Nº LOCAL","txt"],["COMUNA","one"],["CIUDAD","one"],["REGION","one"],["TIPO LUGAR COMERCIO","one"]],
  [["IMPLEMENTACION DE POP","one"],["MOTIVO DE NO IMPLEMENTACION","one"],["__QTY","qty"],["CAPACITACIÓN","one"],["COMPETENCIA","many"],["GESTION POST VENTA","many"],["MATERIAL POP GRANDE","one"],["OBSERVACION DE LA GESTION","area"]]
 ];
 
@@ -363,7 +363,9 @@ function parseVoucher(text){
 const largo=v=>{const[y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"})};
 const ROLES=[[/\bhij[oa]|herman|espos|mam[aá]|madre|pap[aá]|padre|famil|sobrin|\bt[ií][oa]\b|suegr|cu[ñn]ad|prim[oa]\b/i,"FAMILIAR"],[/representante|rep\.? legal|gerente/i,"REPRESENTANTE LEGAL"],[/due[ñn]|propietari/i,"DUEÑO"],[/emplead|vendedor|cajer|encargad|administrador|trabajador/i,"EMPLEADO"],[/amig/i,"AMIGO"]];
 const NOAME=new Set("hola buenas buenos ok gracias rut el la su mi contacto nombre es".split(" "));
-function fmtFono(d){if(d.length===11&&d.startsWith("56"))d=d.slice(2);if(d.length===8)d="9"+d;if(d.length!==9||!/^[29]/.test(d))return"";return"+56 "+d[0]+" "+d.slice(1,5)+" "+d.slice(5)}
+function fmtFono(d){if(d.length===13&&d.startsWith("0056"))d=d.slice(4);if(d.length===11&&d.startsWith("56"))d=d.slice(2);if(d.length===8)d="9"+d;if(d.length!==9||!/^[29]/.test(d))return"";return d}
+/* formato pedido: celular sin espacios y sin +56 (ej. 912345678) */
+function celFmt(v){let d=String(v||"").replace(/\D/g,"");if(!d)return"";return fmtFono(d)||(d.length===13&&d.startsWith("0056")?d.slice(4):d.length===11&&d.startsWith("56")?d.slice(2):d)}
 function parseContacto(txt){
  const out={nombre:"",celular:"",mail:"",rol:""};
  let lines=String(txt||"").replace(/\r/g,"").split("\n").map(l=>{
@@ -482,6 +484,10 @@ function field(def){
    inp.addEventListener("input",()=>{if(inp.selectionStart===inp.value.length&&inp.value.replace(/[^0-9kK]/g,"").length>=8)fx()});
    inp.addEventListener("blur",fx);
   }
+  if(k==="CELULAR DEL CONTACTO"){
+   const fx=()=>{const f=celFmt(inp.value);if(f!==inp.value){inp.value=f;S.v[k]=f;sync(true)}};
+   inp.addEventListener("blur",fx);
+  }
   if(k==="RUT COMERCIO")box.append(el("p",{class:"hint warn",id:"rutw",hidden:true,text:"El dígito verificador no calza: revisa el RUT."}));
   if(k==="NUMERACION DE CALLE")box.append(el("div",{class:"rnums",id:"rnums",hidden:true}),el("p",{class:"hint",id:"enruta",hidden:true,style:"color:var(--mintk);font-weight:700"}));
   if(k==="NOMBRE DE CALLE"){box.append(el("div",{class:"cauto",id:"cauto",hidden:true}),el("div",{class:"csug",id:"csug",hidden:true}));inp.addEventListener("blur",()=>setTimeout(()=>{$("cauto").hidden=true;renderSugCalle()},120));inp.addEventListener("input",renderAuto);inp.addEventListener("focus",renderAuto)}
@@ -512,7 +518,7 @@ function field(def){
   return box}
 }
 function setFecha(v){S.v["FECHA DE VISITA"]=v;fijos.fecha={v,on:hoy()};ls.set("fijos",fijos);if(reg["FECHA DE VISITA"])reg["FECHA DE VISITA"].value=v;sync()}
-function rutFmt(v){const c=String(v||"").replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<2)return c;const b=c.slice(0,-1).replace(/^0+/,"");return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+c.slice(-1)}
+function rutFmt(v){const c=String(v||"").replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<2)return c;let b=c.slice(0,-1).replace(/^0+/,"");if(b.length===7)b="0"+b;/* RUT que parte con un dígito: se antepone el 0 */return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+c.slice(-1)}
 function codFmt(v){const d=String(v||"").replace(/\D/g,"");return d.length>=10&&d.startsWith("5970")?d.slice(4):d}
 /* ---------- comuna según la dirección del local ---------- */
 const normCom=s=>norm(s).replace(/^(comuna|municipalidad|municipio)\s+de\s+/,"").replace(/\b(centro|ciudad)\b/g,"").replace(/\s+/g," ").trim();
@@ -558,7 +564,7 @@ async function comunaBuscar(){
  }
  setComuna(opcionComuna(c),"la dirección",tit(c));
 }
-function putField(k,v){v=String(v||"").trim();if(k==="CODIGO DE COMERCIO")v=codFmt(v);else if(k==="RUT COMERCIO")v=rutFmt(v);else if(UPK.has(k))v=up(v);if(!v||!CFG.q[k])return 0;S.v[k]=v;if(!S.auto.includes(k))S.auto.push(k);if(reg[k]){reg[k].value=v;reg[k].classList.add("auto")}if(k==="NOMBRE DE CALLE"||k==="NUMERACION DE CALLE")comunaAuto();return 1}
+function putField(k,v){v=String(v||"").trim();if(k==="CODIGO DE COMERCIO")v=codFmt(v);else if(k==="RUT COMERCIO")v=rutFmt(v);else if(k==="CELULAR DEL CONTACTO")v=celFmt(v);else if(UPK.has(k))v=up(v);if(!v||!CFG.q[k])return 0;S.v[k]=v;if(!S.auto.includes(k))S.auto.push(k);if(reg[k]){reg[k].value=v;reg[k].classList.add("auto")}if(k==="NOMBRE DE CALLE"||k==="NUMERACION DE CALLE")comunaAuto();return 1}
 function aplicarContacto(txt){
  const st=$("pcst");if(!txt.trim()){st.textContent="Copia el nombre y el número desde WhatsApp y pégalos aquí: se reparten solos en los campos de abajo.";return}
  const r=parseContacto(txt),got=[];
@@ -769,7 +775,7 @@ function link(s=S){
  for(const[k,q]of Object.entries(CFG.q)){
   const v=s.v[k];if(v==null||v==="")continue;
   if(k==="MOTIVO DE NO IMPLEMENTACION"&&s.v["IMPLEMENTACION DE POP"]!=="NO")continue;
-  if(Array.isArray(v))v.forEach(x=>p.append("entry."+q.e,x));else p.append("entry."+q.e,k==="CODIGO DE COMERCIO"?codFmt(v):k==="RUT COMERCIO"?rutFmt(v):UPK.has(k)?up(v).trim():String(v).trim());
+  if(Array.isArray(v))v.forEach(x=>p.append("entry."+q.e,x));else p.append("entry."+q.e,k==="CODIGO DE COMERCIO"?codFmt(v):k==="RUT COMERCIO"?rutFmt(v):k==="CELULAR DEL CONTACTO"?celFmt(v):UPK.has(k)?up(v).trim():String(v).trim());
  }
  return"https://docs.google.com/forms/d/"+CFG.path+"/viewform?"+p.toString();
 }
@@ -1356,11 +1362,15 @@ const extDe=i=>/heic|heif/i.test(fotos[i]?.blob?.type||"")?".heic":".jpg";
 function numVisita(){
  if(S.nv&&S.nvd===hoy())return S.nv;
  const c=ls.get("nvDia",{d:"",n:0}),n=(c.d===hoy()?c.n:0)+1;ls.set("nvDia",{d:hoy(),n});
- S.nv=n;S.nvd=hoy();ls.set("draft",S);return n;
+ S.nv=n;S.nvd=hoy();S.nvt=Date.now();ls.set("draft",S);return n;
 }
+/* Orden en Drive: el último local arriba y, dentro de cada local, fachada, POP exterior, POP interior y voucher.
+   Sirve ordenando por "Última modificación" (lo más nuevo arriba) o por "Nombre" de la Z a la A. */
+const RANGO=[1,4,3,2];/* índice de FOTOS (voucher, fachada, POP ext., POP int.) → número en el nombre */
+function horaFoto(i){numVisita();return new Date((S.nvt||Date.now())-(4-RANGO[i])*1000).toISOString()}
 function nombreFoto(i){
  const d=dirDe(S),base=[S.v["NOMBRE DE FANTASIA"],d.num].filter(Boolean).join(" ");
- return(String(numVisita()).padStart(2,"0")+"-"+(i+1)+" "+FOTOS[i][0]+(base?" - "+base:"")).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
+ return(String(numVisita()).padStart(2,"0")+"-"+RANGO[i]+" "+FOTOS[i][0]+(base?" - "+base:"")).replace(/[^\wÁÉÍÓÚÑáéíóúñ .-]+/g," ").replace(/\s+/g," ").trim()+extDe(i);
 }
 async function guardarFoto(i){
  const f=fotos[i];if(!f)return;const name=nombreFoto(i);f.name=name;
@@ -1382,7 +1392,7 @@ async function ponerFoto(i,file,auto=true,orig){
   if(fotos[i]?.qid)descartarSubida(fotos[i].qid);/* foto repetida: la anterior no queda en Drive */
   fotos[i]={blob,orig,url:URL.createObjectURL(blob),sinVista};fotos[i].name=nombreFoto(i);renderFotos();
   if(i===0){const im=$("vph").querySelector("img");if(im&&im.complete&&!im.naturalWidth)im.src=fotos[0].url}
-  if(DRV.on&&!window.claude)encolar(blob,nombreDrive(i),i);
+  if(DRV.on&&!window.claude)encolar(blob,nombreDrive(i),i,horaFoto(i));
   await guardarFoto(i);
   if(!auto){$("vdl").textContent="✓ En la galería ("+kb(orig)+" → "+kb(blob.size)+") · bajar de nuevo";return}
   const n=[1,2,3].filter(j=>fotos[j]).length;
@@ -1454,7 +1464,7 @@ async function carpetaDia(dia){
 }
 function subirXHR(it,parent,onp){
  return tok().then(tk=>new Promise((ok,ko)=>{
-  const b="popb"+Date.now(),mt=it.blob.type||"image/jpeg",meta={name:it.name,parents:[parent],mimeType:mt,appProperties:{qid:it.id}};
+  const b="popb"+Date.now(),mt=it.blob.type||"image/jpeg",meta={name:it.name,parents:[parent],mimeType:mt,appProperties:{qid:it.id},...(it.mt?{modifiedTime:it.mt}:{})};
   const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mt+"\r\n\r\n",it.blob,"\r\n--"+b+"--"]);
   const x=new XMLHttpRequest();x.open("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime");
   x.setRequestHeader("Authorization","Bearer "+tk);x.setRequestHeader("Content-Type","multipart/related; boundary="+b);
@@ -1464,8 +1474,8 @@ function subirXHR(it,parent,onp){
  }));
 }
 function nombreDrive(i){return nombreFoto(i)}
-async function encolar(blob,name,slot){
- const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),blob,name,dia:hoy(),t:Date.now(),tries:0};
+async function encolar(blob,name,slot,mt){
+ const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),blob,name,dia:hoy(),t:Date.now(),tries:0,mt};
  await qPut(it);DSTAT[it.id]={st:"cola",p:0,name};if(slot!=null&&fotos[slot])fotos[slot].qid=it.id;drvRender();procesar();return it.id;
 }
 let procT=0;
